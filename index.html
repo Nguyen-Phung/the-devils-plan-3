@@ -1,0 +1,2380 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Kế Hoạch Của Quỷ Mùa 3 — Chơi Online Public</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      :root {
+        --bg: #07070c; --bg2: #0d0d16; --panel: #12121e; --panel2: #181828;
+        --line: #2a2a3f; --gold: #d8b45a; --gold2: #f0d48a; --gold-dim: #8a743a;
+        --text: #ece7da; --muted: #9a97a8; --red: #e05252; --green: #3fbf72; --yellow: #e8c33c;
+        --radius: 14px; color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(900px 500px at 85% -10%, rgba(216,180,90,.10), transparent 60%),
+          radial-gradient(700px 500px at -10% 30%, rgba(90,70,180,.08), transparent 60%),
+          var(--bg);
+        color: var(--text); font-family: "Be Vietnam Pro", system-ui, sans-serif; min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, input, select { font-family: inherit; }
+      button { cursor: pointer; }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      h1, h2, h3 { margin: 0; } p { margin: 0; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
+      .kicker { color: var(--gold); font-size: .74rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; text-align: center; }
+      .hero { text-align: center; padding: 30px 16px 6px; }
+      .hero h1 { font-family: "Playfair Display", serif; font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.1; margin: 10px 0 8px; }
+      .hero h1 .gold { color: var(--gold); }
+      .hero .sub { color: var(--muted); font-size: .93rem; max-width: 620px; margin: 0 auto; line-height: 1.55; }
+      .topbar { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: .85rem; color: var(--muted); }
+      .pill b { color: var(--gold2); }
+      .icon-btn { width: 44px; height: 44px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; }
+      .card { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; }
+      .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7; }
+      .card h3 { font-size: 1.22rem; font-weight: 800; }
+      .card p { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+      .btn { appearance: none; border: 1px solid var(--gold-dim); border-radius: 10px; background: linear-gradient(180deg, #e9cd7d, #c39f3d); color: #221a05; font-weight: 800; font-size: .95rem; padding: 10px 18px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+      .btn:active { transform: translateY(1px); }
+      .btn.ghost { background: transparent; color: var(--gold2); border-color: var(--gold-dim); }
+      .btn.dark { background: var(--panel2); color: var(--text); border-color: var(--line); }
+      .btn.danger { background: transparent; color: var(--red); border-color: #5b2330; }
+      .btn:disabled { opacity: .38; pointer-events: none; }
+      .btn.small { min-height: 38px; padding: 7px 14px; font-size: .85rem; }
+      .btn.block { width: 100%; }
+      .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+      .field label { font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+      .field input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); padding: 11px 14px; font-size: 1rem; min-height: 46px; width: 100%; }
+      .field input:focus { outline: 2px solid var(--gold-dim); border-color: var(--gold); }
+      .code-input { text-transform: uppercase; letter-spacing: .35em; font-weight: 800; text-align: center; font-size: 1.3rem !important; }
+      .grid2 { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 22px 0 8px; }
+      @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+      .note { font-size: .82rem; color: var(--muted); line-height: 1.55; }
+      .warn { border: 1px solid #6b5518; background: rgba(216,180,90,.08); border-radius: 10px; padding: 10px 14px; font-size: .85rem; line-height: 1.55; color: var(--gold2); }
+      .err { border: 1px solid #7f1d2e; background: rgba(224,82,82,.10); border-radius: 10px; padding: 10px 14px; font-size: .88rem; line-height: 1.5; color: #fca5a5; display: none; }
+      .err.show { display: block; }
+      .hidden { display: none !important; }
+      /* lobby */
+      .room-code { font-size: 2rem; font-weight: 800; letter-spacing: .3em; color: var(--gold2); text-align: center; font-family: "Playfair Display", serif; }
+      .players { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+      .player-row { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+      .player-row .nm { font-weight: 700; flex: 1; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
+      .dot.off { background: var(--red); }
+      .tag { font-size: .7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--gold-dim); color: var(--gold2); }
+      .tag.grey { border-color: var(--line); color: var(--muted); }
+      .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; padding: 18px 0 8px; }
+      .game-card { text-align: left; width: 100%; color: var(--text); }
+      .game-card.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(216,180,90,.25); }
+      .game-card .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+      .chip { font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: rgba(255,255,255,.03); }
+      .chip.gold { color: var(--gold2); border-color: var(--gold-dim); }
+      /* game screen */
+      .game-top { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+      .game-top h2 { font-size: 1.12rem; font-weight: 800; flex: 1; text-align: center; }
+      .hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+      .hud .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; font-size: .85rem; color: var(--muted); }
+      .hud .stat b { color: var(--text); font-size: 1rem; }
+      .hud .stat b.gold { color: var(--gold2); }
+      .hud .stat.me { border-color: var(--gold-dim); }
+      .status-line { text-align: center; font-size: .95rem; min-height: 1.5em; margin-bottom: 10px; color: var(--gold2); font-weight: 600; line-height: 1.5; }
+      .center-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .controls-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+      .log-box { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .82rem; color: var(--muted); line-height: 1.6; max-height: 170px; overflow-y: auto; width: 100%; }
+      .log-box div + div { border-top: 1px dashed rgba(255,255,255,.05); }
+      /* wallgo */
+      .wg-wrap { width: min(94vw, 480px); margin: 0 auto; }
+      .wg-wrap svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+      /* equation */
+      .eq-slots { display: flex; gap: 6px; justify-content: center; align-items: center; margin: 6px 0 2px; flex-wrap: nowrap; }
+      .eq-tile { width: 40px; height: 50px; border-radius: 10px; flex: none; border: 2px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 800; }
+      @media (max-width: 430px) { .eq-tile { width: 34px; height: 44px; font-size: 1.15rem; } }
+      .eq-tile.filled { border-color: var(--gold-dim); }
+      .eq-tile.g { background: #14532d; border-color: var(--green); color: #d1fae5; }
+      .eq-tile.y { background: #57450a; border-color: var(--yellow); color: #fef9c3; }
+      .eq-tile.r { background: #3d1420; border-color: #7f1d2e; color: #a8a29e; }
+      .eq-history { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 10px; }
+      .eq-history .row { display: flex; gap: 4px; align-items: center; }
+      .eq-history .eq-tile { width: 32px; height: 40px; font-size: 1.05rem; }
+      .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: min(94vw, 400px); margin: 14px auto 0; }
+      .keypad button { min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 1.25rem; font-weight: 700; }
+      .keypad button.op { color: var(--gold2); border-color: var(--gold-dim); }
+      /* colorlink */
+      .cl-board { display: grid; gap: 4px; width: min(94vw, 460px); margin: 0 auto; }
+      .cl-cell { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; position: relative; padding: 0; min-height: 0; color: var(--text); }
+      .cl-cell.blocked { background: transparent; border-color: transparent; }
+      .cl-cell.path { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55); }
+      .cl-cell.pick { outline: 3px solid var(--gold); }
+      .cl-stock { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+      .cl-sym { width: 44px; height: 44px; border-radius: 10px; border: 2px solid transparent; font-weight: 800; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+      .cl-sym.sel { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+      .cl-sym .left { position: absolute; top: -7px; right: -5px; background: var(--bg); border: 1px solid var(--gold-dim); color: var(--gold2); font-size: .62rem; border-radius: 999px; padding: 1px 5px; }
+      .cl-sym:disabled { opacity: .3; }
+      /* hitstay */
+      .hs-table { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+      .hs-seat { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+      .hs-seat.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(216,180,90,.22); }
+      .hs-seat.me { border-color: var(--gold-dim); }
+      .hs-seat .hd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+      .hs-seat .hd .nm { font-weight: 800; }
+      .hs-cards { display: flex; gap: 7px; flex-wrap: wrap; }
+      .hs-card { width: 46px; height: 62px; border-radius: 9px; border: 2px solid var(--gold-dim); background: linear-gradient(180deg, #23233a, #14142a); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem; color: var(--gold2); }
+      .hs-card small { font-size: .58rem; color: var(--muted); font-weight: 600; letter-spacing: .05em; }
+      .hs-card.back { background: repeating-linear-gradient(45deg, #1b1b2e, #1b1b2e 6px, #23233c 6px, #23233c 12px); color: transparent; }
+      .hs-card.pickable { cursor: pointer; border-color: var(--gold); }
+      .hs-card.neg { color: #fca5a5; border-color: #7f1d2e; }
+      /* cubes */
+      .cb-wrap { width: min(94vw, 520px); margin: 0 auto; }
+      .cb-wrap svg { width: 100%; height: auto; display: block; }
+      .num-input { width: 130px; text-align: center; font-size: 1.3rem; font-weight: 800; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); padding: 10px; min-height: 48px; }
+      /* hidden word */
+      .hw-env { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .hw-hints { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+      .hw-hint { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+      .hw-hint .w { font-weight: 700; flex: 1; }
+      .pct-bar { width: 110px; height: 9px; border-radius: 99px; background: var(--panel2); overflow: hidden; flex: none; }
+      .pct-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a743a, var(--gold)); }
+      .word-input { flex: 1; min-width: 170px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); padding: 11px 14px; font-size: 1rem; min-height: 46px; }
+      /* toast + modal */
+      #toast { position: fixed; left: 50%; bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); transform: translateX(-50%) translateY(20px); background: #1d1d2e; border: 1px solid var(--gold-dim); color: var(--text); padding: 12px 18px; border-radius: 12px; font-size: .9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 90; max-width: 92vw; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .overlay { position: fixed; inset: 0; background: rgba(3,3,6,.8); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 80; padding: 16px; }
+      .overlay.open { display: flex; }
+      .modal { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--gold-dim); border-radius: 18px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 26px 24px; }
+      .modal h3 { text-align: center; font-size: 1.4rem; margin: 6px 0 6px; font-family: "Playfair Display", serif; }
+      .modal .m-sub { text-align: center; color: var(--muted); font-size: .88rem; margin-bottom: 12px; line-height: 1.55; }
+      .modal .rules { font-size: .92rem; line-height: 1.65; }
+      .modal .rules li { margin-bottom: 7px; }
+      .modal .rules ul { padding-left: 20px; margin: 0; }
+      .modal .m-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+      .lb-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+      .lb-table td, .lb-table th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+      .lb-table th { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+      .foot { text-align: center; color: var(--muted); font-size: .78rem; line-height: 1.6; padding: 24px 16px 30px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="kicker">Fan game · Mùa 3 · Dead Again · Bản public</div>
+        <h1>Kế Hoạch <span class="gold">Của Quỷ</span></h1>
+        <p class="sub">Sáu trò trí tuệ đỉnh cao của mùa 3 — chơi online thật với bạn bè qua trình duyệt: tạo phòng, gửi mã 6 ký tự, mỗi người một máy. Không cần cài app.</p>
+        <div class="topbar">
+          <span class="pill">Piece của bạn (phiên này): <b id="my-pieces">0</b></span>
+          <button class="icon-btn" id="sound-btn" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
+        </div>
+      </header>
+
+      <!-- HOME -->
+      <section id="view-home">
+        <div class="grid2">
+          <div class="card">
+            <h3>Chơi cùng bạn bè</h3>
+            <p style="margin:8px 0 14px">Tạo phòng để nhận mã mời 6 ký tự, hoặc nhập mã bạn bè gửi để vào phòng của họ. Kết nối ngang hàng trực tiếp giữa các trình duyệt (WebRTC).</p>
+            <div class="field">
+              <label for="name-input">Tên hiển thị của bạn</label>
+              <input id="name-input" maxlength="24" placeholder="Ví dụ: Kỷ" autocomplete="off" />
+            </div>
+            <div class="err" id="home-err"></div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+              <button class="btn block" id="create-btn">+ Tạo phòng mới</button>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <input id="join-code" class="code-input" style="flex:1 1 150px;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;min-height:48px" maxlength="6" placeholder="MÃ PHÒNG" autocomplete="off" />
+                <button class="btn ghost" id="join-btn" style="flex:1 1 110px;min-width:0">Vào phòng</button>
+              </div>
+            </div>
+            <p class="note" style="margin-top:12px">Mã phòng gồm chữ và số dễ đọc (không dùng ký tự dễ nhầm như 0/O, 1/I/L).</p>
+          </div>
+          <div class="card">
+            <h3>Luyện tập với bot</h3>
+            <p style="margin:8px 0 14px">Chơi một mình với bot ngay trên máy của bạn — không cần mạng ngang hàng, không cần chờ ai. Đủ cả 6 game để tập luật trước khi thách đấu bạn bè.</p>
+            <button class="btn dark block" id="solo-btn">🤖 Vào sảnh luyện tập với bot</button>
+            <div class="warn" style="margin-top:14px">⚠️ Khi chơi online: <b>chủ phòng phải giữ nguyên tab này mở suốt ván</b> — chủ phòng là máy giữ toàn bộ trạng thái trận đấu. Chủ phòng đóng tab thì ván sẽ dừng.</div>
+            <p class="note" style="margin-top:12px">Thông tin bí mật (phương trình, bài úp, từ khóa, phong bì) chỉ được gửi tới đúng người chơi sở hữu — chủ phòng kiểm chứng mọi nước đi trước khi phát cho cả phòng.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>🏆 Bảng Piece — phòng này</h3>
+          <p style="margin:6px 0 10px">Piece thắng trận trong phiên chơi hiện tại (tải lại trang sẽ làm mới bảng).</p>
+          <div id="home-lb"><p class="note">Chưa có trận nào kết thúc trong phiên này.</p></div>
+        </div>
+      </section>
+
+      <!-- LOBBY -->
+      <section id="view-lobby" class="hidden">
+        <div class="card">
+          <div class="kicker">Mã phòng của bạn</div>
+          <div class="room-code" id="lobby-code">------</div>
+          <p class="note" style="text-align:center">Gửi mã này cho bạn bè — họ mở trang này, nhập tên + mã là vào sảnh chờ cùng bạn.</p>
+          <div class="controls-row" style="margin-top:10px">
+            <button class="btn small ghost" id="copy-code-btn">📋 Sao chép mã phòng</button>
+            <button class="btn small danger" id="leave-btn">Rời phòng</button>
+          </div>
+          <div class="err" id="lobby-err" style="margin-top:10px"></div>
+          <h3 style="margin-top:16px">Người chơi trong phòng</h3>
+          <div class="players" id="lobby-players"></div>
+          <p class="note" id="lobby-status"></p>
+        </div>
+        <h3 style="margin:20px 0 4px">Chọn game</h3>
+        <p class="note" id="lobby-pick-note">Chủ phòng chọn một game rồi bấm Bắt đầu khi đủ người.</p>
+        <div class="game-grid" id="lobby-games"></div>
+        <div class="controls-row" style="margin:6px 0 20px">
+          <button class="btn" id="start-btn">▶ Bắt đầu trận</button>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section id="view-game" class="hidden">
+        <div class="game-top">
+          <button class="icon-btn" id="game-back-btn" title="Về sảnh">←</button>
+          <h2 id="game-title">Game</h2>
+          <button class="icon-btn" id="game-help-btn" title="Luật chơi">?</button>
+        </div>
+        <div class="hud" id="game-hud"></div>
+        <div class="status-line" id="game-status"></div>
+        <div id="game-body"></div>
+        <div class="controls-row" style="margin-top:16px" id="game-actions"></div>
+        <div class="log-box hidden" id="game-log" style="margin-top:14px"></div>
+      </section>
+
+      <p class="foot">Fan game làm vì yêu thích chương trình “Kế Hoạch Của Quỷ” (The Devil's Plan) mùa 3 — không phải sản phẩm chính thức.<br/>Kết nối ngang hàng qua PeerJS cloud broker · Chủ phòng giữ trạng thái trận đấu</p>
+    </div>
+
+    <div class="overlay" id="modal-overlay">
+      <div class="modal">
+        <div class="kicker" id="modal-kicker">Thông báo</div>
+        <h3 id="modal-title"></h3>
+        <p class="m-sub" id="modal-sub"></p>
+        <div class="rules" id="modal-body"></div>
+        <div class="m-actions" id="modal-actions"></div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= TIỆN ÍCH CHUNG ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const rand = (n) => Math.floor(Math.random() * n);
+const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = rand(i + 1); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let toastTimer = null;
+function toast(msg, ms) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms || 3400);
+}
+function showErr(id, msg) { const e = $(id); if (!e) return; e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
+function openModal(kicker, title, sub, bodyHtml, actions) {
+  $("#modal-kicker").textContent = kicker || "Thông báo";
+  $("#modal-title").textContent = title || "";
+  $("#modal-sub").textContent = sub || "";
+  $("#modal-body").innerHTML = bodyHtml || "";
+  const box = $("#modal-actions"); box.innerHTML = "";
+  (actions || [{ label: "Đóng", cls: "btn" }]).forEach((a) => {
+    const b = document.createElement("button"); b.className = a.cls || "btn"; b.textContent = a.label;
+    b.onclick = () => { closeModal(); if (a.fn) a.fn(); };
+    box.appendChild(b);
+  });
+  $("#modal-overlay").classList.add("open");
+}
+function closeModal() { $("#modal-overlay").classList.remove("open"); }
+
+/* Âm thanh WebAudio */
+let audioCtx = null, soundOn = true;
+function beep(freq, dur, type, vol, when) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.06, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.12));
+    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + (dur || 0.12));
+  } catch (e) { /* bỏ qua */ }
+}
+const sfx = {
+  click: () => beep(660, 0.07, "triangle", 0.05),
+  good: () => { beep(660, 0.1, "sine", 0.06); beep(880, 0.14, "sine", 0.06, 0.09); },
+  bad: () => beep(180, 0.18, "sawtooth", 0.05),
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.16, "triangle", 0.07, i * 0.11)); },
+  lose: () => { [392, 330, 262].forEach((f, i) => beep(f, 0.16, "triangle", 0.06, i * 0.12)); },
+};
+$("#sound-btn").onclick = () => { soundOn = !soundOn; $("#sound-btn").textContent = soundOn ? "🔊" : "🔇"; if (soundOn) sfx.click(); };
+
+/* ================= DANH MỤC GAME ================= */
+const GAMES = {
+  wallgo:    { name: "Wall Go II", sub: "월고 II", min: 2, max: 3, winPieces: 3, desc: "Bàn 7×7 — di chuyển quân tròn/vuông, dựng tường, chia lãnh thổ. Ai nhiều đất nhất thắng." },
+  hitstay:   { name: "Hit, Stay", sub: "힛 스테이", min: 2, max: 6, winPieces: 5, desc: "Bộ 35 lá −1…7, cược chip qua 2 vòng, Hit/Stay theo giới hạn xúc xắc 5–12. Người cuối cùng còn chip thắng." },
+  equation:  { name: "Đèn Giao Thông Phương Trình", sub: "신호등 방정식", min: 2, max: 2, winPieces: 4, desc: "Mỗi người tạo một phương trình bí mật đúng 9 ô cho đối thủ đoán; chấm xanh/vàng/đỏ theo số lượng." },
+  colorlink: { name: "Color Link", sub: "컬러 링크", min: 2, max: 2, winPieces: 2, desc: "14 màu A–N, mỗi màu 2 quân. Đặt quân theo lượt, tuyên bố “Không thể nối” và chứng minh nối tất cả các cặp (đường ≥ 6 ô)." },
+  cubes:     { name: "Count the Cubes", sub: "큐브 세기", min: 2, max: 6, winPieces: 3, desc: "Đếm tổng số khối lập phương — kể cả khối bị khuất và khối đỡ ở dưới. Đúng và nhanh nhất ăn điểm." },
+  hiddenword:{ name: "Hidden Word", sub: "히든 워드", min: 2, max: 6, winPieces: 3, desc: "Luân phiên ra đề từ phong bì riêng: gợi ý chấm % tương đồng, cả phòng đoán đồng bộ, đấu 2 vòng." },
+};
+const GAME_ORDER = ["wallgo", "hitstay", "equation", "colorlink", "cubes", "hiddenword"];
+/* ================= WALL GO II — luật dùng chung ================= */
+const WG_N = 7, WG_TURN_MS = 90000;
+const wgKeyH = (r, c) => `H${r},${c}`, wgKeyV = (r, c) => `V${r},${c}`;
+const WG_DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+function wgEdgeKey(r, c, dir) {
+  if (dir === 0) return r === 0 ? null : wgKeyH(r, c);
+  if (dir === 1) return r === WG_N - 1 ? null : wgKeyH(r + 1, c);
+  if (dir === 2) return c === 0 ? null : wgKeyV(r, c);
+  return c === WG_N - 1 ? null : wgKeyV(r, c + 1);
+}
+function wgBlocked(walls, r, c, dir) { const k = wgEdgeKey(r, c, dir); return k === null || walls.has(k); }
+function wgOccupied(pieces, exceptId) { const s = new Set(); for (const p of pieces) { if (exceptId !== undefined && p.id === exceptId) continue; s.add(`${p.pos[0]},${p.pos[1]}`); } return s; }
+function wgPathsFor(walls, piece, pieces, breaksLeft) {
+  const occupied = wgOccupied(pieces, piece.id); const [sr, sc] = piece.pos; const out = []; const seen = new Set();
+  const push = (cells, breakWall) => { const key = cells.map(([r, c]) => `${r},${c}`).join("|") + "#" + (breakWall ?? ""); if (seen.has(key)) return; seen.add(key); out.push({ cells, breakWall }); };
+  const step = (r, c, dir, breakWall) => {
+    const key = wgEdgeKey(r, c, dir); if (key === null) return null;
+    const nr = r + WG_DIRS[dir][0], nc = c + WG_DIRS[dir][1];
+    if (occupied.has(`${nr},${nc}`)) return null;
+    if (walls.has(key)) { if (breakWall !== null || breaksLeft <= 0) return null; return { nr, nc, breakWall: key }; }
+    return { nr, nc, breakWall };
+  };
+  const start = [sr, sc];
+  for (let d = 0; d < 4; d++) {
+    const s1 = step(sr, sc, d, null); if (!s1) continue;
+    const mid = [s1.nr, s1.nc]; push([start, mid], s1.breakWall);
+    if (piece.kind === "square") { const s2 = step(s1.nr, s1.nc, d, s1.breakWall); if (s2) push([start, mid, [s2.nr, s2.nc]], s2.breakWall); }
+    else { const perp = d < 2 ? [2, 3] : [0, 1]; for (const d2 of perp) { const s2 = step(s1.nr, s1.nc, d2, s1.breakWall); if (s2) push([start, mid, [s2.nr, s2.nc]], s2.breakWall); } }
+  }
+  return out;
+}
+function wgParseWall(w) { const [r, c] = w.slice(1).split(",").map(Number); return { horiz: w[0] === "H", r, c }; }
+function wgWallOptions(walls, pos) {
+  const [r, c] = pos; const out = [];
+  if (r > 0 && !walls.has(wgKeyH(r, c))) out.push(wgKeyH(r, c));
+  if (r < WG_N - 1 && !walls.has(wgKeyH(r + 1, c))) out.push(wgKeyH(r + 1, c));
+  if (c > 0 && !walls.has(wgKeyV(r, c))) out.push(wgKeyV(r, c));
+  if (c < WG_N - 1 && !walls.has(wgKeyV(r, c + 1))) out.push(wgKeyV(r, c + 1));
+  return out;
+}
+function wgLegalTurns(walls, pieces, owner, breaksLeft) {
+  const out = [];
+  for (const piece of pieces) { if (piece.owner !== owner) continue;
+    for (const path of wgPathsFor(walls, piece, pieces, breaksLeft)) {
+      const w2 = new Set(walls); if (path.breakWall) w2.delete(path.breakWall);
+      for (const wall of wgWallOptions(w2, path.cells[path.cells.length - 1])) out.push({ pieceId: piece.id, pieceIdx: pieces.indexOf(piece), path, wall });
+    } }
+  return out;
+}
+const wgHasLegalTurn = (walls, pieces, owner, b) => wgLegalTurns(walls, pieces, owner, b).length > 0;
+function wgRandomTurn(walls, pieces, owner, breaksLeft) {
+  const turns = wgLegalTurns(walls, pieces, owner, breaksLeft); if (!turns.length) return null;
+  const keep = turns.filter((t) => !t.path.breakWall); const pool = keep.length ? keep : turns;
+  return pool[rand(pool.length)];
+}
+function wgRegions(walls, pieces) {
+  const seen = Array.from({ length: WG_N }, () => Array(WG_N).fill(-1));
+  const ownerAt = new Map(); for (const p of pieces) ownerAt.set(`${p.pos[0]},${p.pos[1]}`, p.owner);
+  const regs = [];
+  for (let r = 0; r < WG_N; r++) for (let c = 0; c < WG_N; c++) {
+    if (seen[r][c] !== -1) continue; const id = regs.length; const cells = []; const owners = new Set(); const stack = [[r, c]]; seen[r][c] = id;
+    while (stack.length) { const cur = stack.pop(); cells.push(cur); const ow = ownerAt.get(`${cur[0]},${cur[1]}`); if (ow !== undefined) owners.add(ow);
+      WG_DIRS.forEach(([dr, dc], d) => { const nr = cur[0] + dr, nc = cur[1] + dc; if (nr < 0 || nc < 0 || nr >= WG_N || nc >= WG_N) return; if (seen[nr][nc] !== -1) return; if (wgBlocked(walls, cur[0], cur[1], d)) return; seen[nr][nc] = id; stack.push([nr, nc]); }); }
+    regs.push({ cells, owners: [...owners] });
+  }
+  return regs;
+}
+function wgTerritory(walls, pieces, n) {
+  const totals = Array(n).fill(0), largest = Array(n).fill(0); let neutral = 0;
+  for (const reg of wgRegions(walls, pieces)) { if (reg.owners.length === 1) { const o = reg.owners[0]; totals[o] += reg.cells.length; largest[o] = Math.max(largest[o], reg.cells.length); } else neutral += reg.cells.length; }
+  return { totals, largest, neutral };
+}
+const wgPartitioned = (walls, pieces) => wgRegions(walls, pieces).every((reg) => reg.owners.length <= 1);
+function wgWinners(totals, largest) {
+  let best = -1;
+  for (let i = 0; i < totals.length; i++) if (best === -1 || totals[i] > totals[best] || (totals[i] === totals[best] && largest[i] > largest[best])) best = i;
+  if (best === -1) return [];
+  return totals.map((t, i) => (t === totals[best] && largest[i] === largest[best] ? i : -1)).filter((i) => i >= 0);
+}
+const WG_PLACE_ORDER_2 = [0, 1, 1, 0], WG_PLACE_ORDER_3 = [0, 1, 2, 2, 1, 0];
+function wgInitialPieces2P() {
+  return [
+    { id: "p0-circle-1", owner: 0, kind: "circle", pos: [1, 1] }, { id: "p0-circle-2", owner: 0, kind: "circle", pos: [5, 5] },
+    { id: "p1-circle-1", owner: 1, kind: "circle", pos: [1, 5] }, { id: "p1-circle-2", owner: 1, kind: "circle", pos: [5, 1] },
+  ];
+}
+const wgBreaksFor = (n) => (n === 3 ? 1 : 0);
+function wgRemainingKinds(pieces, owner, n) {
+  const need = n === 3 ? ["circle", "square"] : ["square", "square"]; const rem = [...need];
+  for (const p of pieces) { if (p.owner !== owner) continue; const i = rem.indexOf(p.kind); if (i >= 0) rem.splice(i, 1); }
+  return rem;
+}
+function wgMakePieceId(owner, kind, pieces) { return `p${owner}-${kind}-${pieces.filter((p) => p.owner === owner && p.kind === kind).length + 1}`; }
+const wgCellName = (r, c) => `${"ABCDEFG"[c]}${r + 1}`;
+
+/* ================= EQUATION — kiểm chứng + chấm màu ================= */
+const EQ_SYMBOLS = ["0","1","2","3","4","5","6","7","8","9","+","-","*","/","=","^"];
+const EQ_DISP = { "+": "+", "-": "−", "*": "×", "/": "÷", "=": "=", "^": "^" };
+const eqDisp = (s) => EQ_DISP[s] || s;
+function ratGcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { [a, b] = [b, a % b]; } return a || 1n; }
+function ratMake(n, d) { if (d === 0n) throw new Error("div0"); if (d < 0n) { n = -n; d = -d; } const g = ratGcd(n, d); return { n: n / g, d: d / g }; }
+const ratAdd = (a, b) => ratMake(a.n * b.d + b.n * a.d, a.d * b.d);
+const ratSub = (a, b) => ratMake(a.n * b.d - b.n * a.d, a.d * b.d);
+const ratMul = (a, b) => ratMake(a.n * b.n, a.d * b.d);
+const ratDiv = (a, b) => { if (b.n === 0n) throw new Error("div0"); return ratMake(a.n * b.d, a.d * b.n); };
+function ratPow(a, b) {
+  if (b.d !== 1n) throw new Error("badexp");
+  let e = b.n; if (e > 12n || e < -12n) throw new Error("limit");
+  if (a.n === 0n && e <= 0n) throw new Error("zerozero");
+  let r = { n: 1n, d: 1n }; const neg = e < 0n; if (neg) e = -e;
+  for (let i = 0n; i < e; i++) { r = ratMul(r, a); if (r.n > 10n ** 30n || r.d > 10n ** 30n) throw new Error("limit"); }
+  return neg ? ratMake(r.d, r.n) : r;
+}
+/* Tokenize + evaluate one expression segment (no "="). Precedence: ^ (right assoc) > * / > + -. Unary minus allowed at start or after an operator. */
+function eqEvalSegment(syms) {
+  const toks = []; let i = 0;
+  while (i < syms.length) {
+    const ch = syms[i];
+    if (ch >= "0" && ch <= "9") { let j = i; while (j < syms.length && syms[j] >= "0" && syms[j] <= "9") j++; toks.push({ t: "num", text: syms.slice(i, j).join("") }); i = j; }
+    else if ("+-*/^".includes(ch)) { toks.push({ t: "op", op: ch }); i++; }
+    else throw new Error("badchar");
+  }
+  if (!toks.length) throw new Error("empty");
+  let pos = 0;
+  function parseExpr() { let v = parseTerm(); while (pos < toks.length && toks[pos].t === "op" && (toks[pos].op === "+" || toks[pos].op === "-")) { const op = toks[pos++].op; const r = parseTerm(); v = op === "+" ? ratAdd(v, r) : ratSub(v, r); } return v; }
+  function parseTerm() { let v = parsePow(); while (pos < toks.length && toks[pos].t === "op" && (toks[pos].op === "*" || toks[pos].op === "/")) { const op = toks[pos++].op; const r = parsePow(); v = op === "*" ? ratMul(v, r) : ratDiv(v, r); } return v; }
+  function parsePow() { const base = parseUnary(); if (pos < toks.length && toks[pos].t === "op" && toks[pos].op === "^") { pos++; const exp = parsePow(); return ratPow(base, exp); } return base; }
+  function parseUnary() { if (pos < toks.length && toks[pos].t === "op" && toks[pos].op === "-") { pos++; const v = parseUnary(); return { n: -v.n, d: v.d }; } return parseAtom(); }
+  function parseAtom() { const tk = toks[pos]; if (!tk || tk.t !== "num") throw new Error("syntax"); pos++; if (tk.text.length > 1 && tk.text[0] === "0") throw new Error("leadingzero"); return { n: BigInt(tk.text), d: 1n }; }
+  const v = parseExpr(); if (pos !== toks.length) throw new Error("syntax");
+  return v;
+}
+function eqValidateSecret(syms) {
+  if (!Array.isArray(syms) || syms.length !== 9) return { ok: false, error: "Phương trình phải có đúng 9 ô." };
+  if (syms.some((s) => !EQ_SYMBOLS.includes(s))) return { ok: false, error: "Chỉ dùng số 0–9 và các ký hiệu + − × ÷ = ^." };
+  if (!syms.includes("=")) return { ok: false, error: "Phương trình phải có ít nhất một dấu =." };
+  const segs = []; let cur = [];
+  for (const s of syms) { if (s === "=") { segs.push(cur); cur = []; } else cur.push(s); }
+  segs.push(cur);
+  if (segs.some((g) => !g.length)) return { ok: false, error: "Hai vế quanh dấu = không được rỗng." };
+  let val = null;
+  for (const g of segs) {
+    let v; try { v = eqEvalSegment(g); } catch (e) {
+      const map = { div0: "Có phép chia cho 0 — phương trình không hợp lệ.", leadingzero: "Số không được có số 0 ở đầu (ví dụ 07).", zerozero: "0^0 không được phép theo quy ước của bản game.", badexp: "Số mũ phải là số nguyên.", limit: "Giá trị trung gian quá lớn.", syntax: "Biểu thức chưa đúng cú pháp (thừa/thiếu toán tử hoặc số).", empty: "Biểu thức rỗng.", badchar: "Ký tự lạ." };
+      return { ok: false, error: map[e.message] || "Biểu thức không hợp lệ." };
+    }
+    if (val === null) val = v; else if (v.n !== val.n || v.d !== val.d) return { ok: false, error: "Phương trình chưa ĐÚNG — các vế quanh dấu = phải bằng nhau." };
+  }
+  return { ok: true };
+}
+function eqValidateGuess(syms) {
+  if (!Array.isArray(syms) || syms.length !== 9) return { ok: false, error: "Chuỗi đoán phải có đúng 9 ô." };
+  if (syms.some((s) => !EQ_SYMBOLS.includes(s))) return { ok: false, error: "Chỉ dùng số 0–9 và các ký hiệu + − × ÷ = ^." };
+  return { ok: true };
+}
+function eqFeedback(guess, sec) {
+  const fb = Array(9).fill("r"); const rest = {};
+  for (let i = 0; i < 9; i++) { if (guess[i] === sec[i]) fb[i] = "g"; else rest[sec[i]] = (rest[sec[i]] || 0) + 1; }
+  for (let i = 0; i < 9; i++) { if (fb[i] === "g") continue; if (rest[guess[i]] > 0) { fb[i] = "y"; rest[guess[i]]--; } }
+  return fb;
+}
+const EQ_SECRET_POOL = ["1+2+3=6+0", "2*3+1=7+0", "9-4-1=2+2", "8/4+3=5+0", "2^3-1=7+0", "12-5=7+0", "3*3-2=7+0", "6/2+4=7+0", "5+4-3=6+0", "7-2*2=3+0", "9/3+2=5+0", "4*2-1=7+0"].map((s) => s.split(""));
+const eqGenSecret = () => [...EQ_SECRET_POOL[rand(EQ_SECRET_POOL.length)]];
+
+/* ================= COLOR LINK — bàn + kiểm chứng ================= */
+const CL_SYMS = "ABCDEFGHIJKLMN".split("");
+const CL_MIN_PATH = 6, CL_WIN_SCORE = 3, CL_MAX_ROUNDS = 5;
+const CL_COLOR_MAP = { A: ["#e74c3c", "#fff"], B: ["#3f8cff", "#fff"], C: ["#2ecc71", "#fff"], D: ["#f5c542", "#231a04"], E: ["#a06cd5", "#fff"], F: ["#ff8c42", "#231a04"], G: ["#fd79a8", "#231a04"], H: ["#1abc9c", "#fff"], I: ["#dfe6e9", "#231a04"], J: ["#84cc16", "#231a04"], K: ["#06b6d4", "#231a04"], L: ["#94a3b8", "#231a04"], M: ["#6366f1", "#fff"], N: ["#b07d4f", "#fff"], X: ["#f8fafc", "#111827"], Y: ["#23202e", "#f0d48a"] };
+const CL_BOARD_DEFS = [
+  { name: "Sảnh Chính", rows: 7, cols: 7, blocked: [], fixed: [] },
+  { name: "Hai Cột Đá", rows: 7, cols: 7, blocked: [[2, 3], [3, 3], [4, 3]], fixed: [{ sym: "X", a: [0, 0], b: [0, 6] }, { sym: "Y", a: [6, 0], b: [6, 6] }] },
+  { name: "Thánh Giá", rows: 7, cols: 7, blocked: [[2, 3], [3, 2], [3, 3], [3, 4], [4, 3]], fixed: [{ sym: "X", a: [0, 3], b: [6, 3] }] },
+  { name: "Hành Lang Kép", rows: 6, cols: 7, blocked: [[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4]], fixed: [{ sym: "Y", a: [0, 0], b: [5, 6] }] },
+];
+const clKey = (r, c) => `${r},${c}`;
+const clParseKey = (k) => k.split(",").map(Number);
+const clBlockedSet = (def) => new Set(def.blocked.map(([r, c]) => clKey(r, c)));
+const clIsPlayable = (def, blocked, r, c) => r >= 0 && c >= 0 && r < def.rows && c < def.cols && !blocked.has(clKey(r, c));
+function clFixedPieces(def) { const out = {}; for (const f of def.fixed) { out[clKey(f.a[0], f.a[1])] = f.sym; out[clKey(f.b[0], f.b[1])] = f.sym; } return out; }
+function clCounts(pieces) { const out = {}; for (const s of Object.values(pieces)) out[s] = (out[s] || 0) + 1; return out; }
+function clStockLeft(pieces) { const counts = clCounts(pieces); const out = {}; for (const s of CL_SYMS) out[s] = 2 - (counts[s] || 0); return out; }
+function clPairCells(pieces) { const out = {}; for (const [k, sym] of Object.entries(pieces)) (out[sym] = out[sym] || []).push(clParseKey(k)); return out; }
+function clValidatePlacementTurn(def, pieces, placements, need) {
+  const blocked = clBlockedSet(def);
+  if (placements.length !== need) return { ok: false, error: `Lượt này phải đặt đúng ${need} quân (đang chọn ${placements.length}).` };
+  const counts = clCounts(pieces); const seenCells = new Set(), seenSyms = new Set();
+  for (const p of placements) {
+    if (!CL_SYMS.includes(p.sym)) return { ok: false, error: "Chỉ được đặt quân từ kho A–N (X/Y là cặp đặt sẵn cố định)." };
+    if (!clIsPlayable(def, blocked, p.r, p.c)) return { ok: false, error: "Ô đó không phải ô chơi được." };
+    const k = clKey(p.r, p.c);
+    if (pieces[k]) return { ok: false, error: "Ô này đã có quân — quân đã xác nhận không thể di chuyển hay ghi đè." };
+    if (seenCells.has(k)) return { ok: false, error: "Không thể đặt hai quân vào cùng một ô." };
+    seenCells.add(k);
+    if (need === 2 && seenSyms.has(p.sym)) return { ok: false, error: `Một lượt phải đặt 2 quân KHÁC MÀU — không được đặt cả hai quân ${p.sym}.` };
+    seenSyms.add(p.sym);
+    if ((counts[p.sym] || 0) >= 2) return { ok: false, error: `Màu ${p.sym} đã hết quân trong kho.` };
+  }
+  return { ok: true };
+}
+function clCanCompleteTurn(def, pieces, need) {
+  const blocked = clBlockedSet(def); let empty = 0;
+  for (let r = 0; r < def.rows; r++) for (let c = 0; c < def.cols; c++) if (clIsPlayable(def, blocked, r, c) && !pieces[clKey(r, c)]) empty++;
+  if (empty < need) return false;
+  const stock = clStockLeft(pieces);
+  return CL_SYMS.filter((s) => (stock[s] || 0) > 0).length >= need;
+}
+function clValidatePath(def, pieces, sym, path, usedOthers) {
+  const blocked = clBlockedSet(def); const cells = clPairCells(pieces)[sym] || [];
+  if (cells.length !== 2) return { ok: false, error: `Màu ${sym} chưa đủ một cặp trên bàn.` };
+  if (!path || !path.length) return { ok: false, error: `Chưa vẽ đường cho màu ${sym}.` };
+  if (path.length < CL_MIN_PATH) return { ok: false, error: `Đường màu ${sym} mới có ${path.length} ô — cần ít nhất ${CL_MIN_PATH} ô (tính cả hai ô chứa quân).` };
+  const endKeys = new Set(cells.map(([r, c]) => clKey(r, c)));
+  const first = clKey(path[0][0], path[0][1]), last = clKey(path[path.length - 1][0], path[path.length - 1][1]);
+  if (!endKeys.has(first) || !endKeys.has(last) || first === last) return { ok: false, error: `Đường màu ${sym} phải bắt đầu và kết thúc ở đúng hai quân ${sym}.` };
+  const seen = new Set();
+  for (let i = 0; i < path.length; i++) {
+    const [r, c] = path[i]; const k = clKey(r, c);
+    if (!clIsPlayable(def, blocked, r, c)) return { ok: false, error: `Đường màu ${sym} đi qua ô bị chặn hoặc ra ngoài bàn.` };
+    if (seen.has(k)) return { ok: false, error: `Đường màu ${sym} lặp lại một ô — đường nối không được tự cắt.` };
+    seen.add(k);
+    if (usedOthers.has(k)) return { ok: false, error: `Đường màu ${sym} dùng chung ô với đường của màu khác.` };
+    const isEnd = i === 0 || i === path.length - 1;
+    if (!isEnd && pieces[k]) return { ok: false, error: `Đường màu ${sym} đi qua quân của màu ${pieces[k]}.` };
+    if (i > 0) { const [pr, pc] = path[i - 1]; if (Math.abs(pr - r) + Math.abs(pc - c) !== 1) return { ok: false, error: `Đường màu ${sym} có bước nhảy hoặc đi chéo — chỉ được đi qua ô kề cạnh.` }; }
+  }
+  return { ok: true };
+}
+function clValidateProof(def, pieces, paths) {
+  const bySym = clPairCells(pieces); const required = Object.keys(bySym).sort(); const perSym = {};
+  const used = new Set(); let connected = 0, firstError;
+  for (const sym of required) {
+    const cells = bySym[sym];
+    if (cells.length !== 2) { perSym[sym] = `Màu ${sym} đang lẻ — hãy bổ sung quân ${sym} thứ hai từ kho trước khi nối.`; firstError = firstError || perSym[sym]; continue; }
+    const path = paths[sym];
+    if (!path || !path.length) { perSym[sym] = `Chưa vẽ đường cho màu ${sym}.`; firstError = firstError || perSym[sym]; continue; }
+    const v = clValidatePath(def, pieces, sym, path, used);
+    if (!v.ok) { perSym[sym] = v.error; firstError = firstError || v.error; continue; }
+    perSym[sym] = null; connected++; for (const [r, c] of path) used.add(clKey(r, c));
+  }
+  return { ok: connected === required.length, error: firstError, connected, total: required.length, perSym };
+}
+/* Tìm đường nối cho bot / gợi ý: DFS có ngân sách, đường ≥ 6 ô, tránh ô đã dùng và quân lạ. */
+function clFindPath(def, pieces, sym, used, budget) {
+  const blocked = clBlockedSet(def); const cells = clPairCells(pieces)[sym] || [];
+  if (cells.length !== 2) return null;
+  const [a, b] = cells; const bKey = clKey(b[0], b[1]); let nodes = 0;
+  const path = [a]; const inPath = new Set([clKey(a[0], a[1])]);
+  function dfs(cur) {
+    if (++nodes > budget) return false;
+    if (clKey(cur[0], cur[1]) === bKey) return path.length >= CL_MIN_PATH;
+    for (const [dr, dc] of shuffle(WG_DIRS)) {
+      const nr = cur[0] + dr, nc = cur[1] + dc, k = clKey(nr, nc);
+      if (!clIsPlayable(def, blocked, nr, nc) || inPath.has(k)) continue;
+      if (used.has(k) && k !== bKey) continue;
+      if (pieces[k] && k !== bKey) continue;
+      path.push([nr, nc]); inPath.add(k);
+      if (dfs([nr, nc])) return true;
+      path.pop(); inPath.delete(k);
+    }
+    return false;
+  }
+  return dfs(a) ? [...path] : null;
+}
+
+/* ================= COUNT THE CUBES ================= */
+const CB_CONFIGS = [
+  { cols: 3, rows: 3, maxH: 2, time: 30 }, { cols: 3, rows: 3, maxH: 3, time: 30 },
+  { cols: 4, rows: 3, maxH: 3, time: 35 }, { cols: 4, rows: 4, maxH: 3, time: 35 },
+  { cols: 4, rows: 4, maxH: 4, time: 40 },
+];
+function cbGenStack(cfg) {
+  let h = [], tot = 0;
+  do { h = []; tot = 0;
+    for (let y = 0; y < cfg.rows; y++) { const row = []; for (let x = 0; x < cfg.cols; x++) { const v = Math.random() < 0.22 ? 0 : 1 + rand(cfg.maxH); row.push(v); tot += v; } h.push(row); }
+  } while (tot < cfg.cols * cfg.rows * 0.8);
+  return { heights: h, total: tot };
+}
+
+/* ================= HIDDEN WORD — ngân hàng từ + bộ chấm ================= */
+const HW_MAX_HINTS = 10, HW_HINT_THRESHOLD = 95, HW_BATCHES = 3, HW_ENVELOPE = 5;
+const HW_CATLBL = { dongvat: "Động vật", doan: "Đồ ăn & đồ uống", thiennhien: "Thiên nhiên", dodung: "Đồ dùng", phuongtien: "Phương tiện", nghe: "Nghề nghiệp", diadiem: "Địa điểm" };
+function hwd(word, cat, groups, assoc, variants) { return { word, cat, groups: groups.split("|"), assoc, variants }; }
+const HW_BANK = [
+  hwd("mèo", "dongvat", "dongvat|thucung|bonchan", [["chó", 62], ["thú cưng", 86], ["chuột", 72], ["mèo con", 95], ["sữa", 38], ["lông", 52]]),
+  hwd("chó", "dongvat", "dongvat|thucung|bonchan", [["mèo", 62], ["thú cưng", 86], ["chó con", 95], ["xương", 58], ["chuồng", 44]]),
+  hwd("voi", "dongvat", "dongvat|bonchan|lon", [["ngà", 78], ["vòi", 82], ["tê giác", 58], ["voi con", 95], ["rừng", 40], ["xiếc", 52]]),
+  hwd("cá", "dongvat", "dongvat|duoinuoc|haisan", [["tôm", 64], ["cua", 60], ["nước", 42], ["cá vàng", 95], ["mực", 58], ["biển", 48]]),
+  hwd("chim", "dongvat", "dongvat|bay|haichan", [["gà", 58], ["vịt", 55], ["cánh", 66], ["tổ", 60], ["chim én", 95], ["lông vũ", 62]]),
+  hwd("ngựa", "dongvat", "dongvat|bonchan|chay", [["yên ngựa", 70], ["ngựa vằn", 88], ["đua ngựa", 64], ["ngựa con", 95], ["bò", 45]]),
+  hwd("gà", "dongvat", "dongvat|giacam|haichan", [["vịt", 68], ["trứng", 72], ["gà trống", 95], ["chim", 58], ["gà con", 93]]),
+  hwd("thỏ", "dongvat", "dongvat|nho|anco", [["cà rốt", 76], ["thỏ con", 95], ["chuột", 52], ["tai", 40], ["rùa", 48]]),
+  hwd("phở", "doan", "doan|nuoc|tinhbot", [["bún", 74], ["nước dùng", 70], ["bò", 52], ["phở bò", 96], ["hành", 48], ["bánh phở", 90]]),
+  hwd("cơm", "doan", "doan|tinhbot", [["gạo", 84], ["cơm trắng", 95], ["cháo", 66], ["xôi", 62], ["bữa ăn", 58]]),
+  hwd("bánh mì", "doan", "doan|tinhbot|nuong", [["bánh", 80], ["bánh mì kẹp", 95], ["bơ", 52], ["xúc xích", 50], ["bánh ngọt", 55]], ["bánh mỳ"]),
+  hwd("cà phê", "doan", "doan|uong|dang", [["trà", 58], ["sữa", 48], ["cà phê sữa", 95], ["phin", 66], ["ca cao", 55]]),
+  hwd("trà", "doan", "doan|uong|la", [["cà phê", 58], ["trà sữa", 88], ["lá trà", 80], ["trà xanh", 95], ["nước", 35]]),
+  hwd("kem", "doan", "doan|ngot|lanh", [["kem que", 93], ["sữa", 55], ["kem ốc quế", 95], ["tuyết", 42], ["bánh kem", 70]]),
+  hwd("chuối", "doan", "doan|hoaqua|vang", [["chuối chín", 95], ["khỉ", 48], ["táo", 52], ["xoài", 55], ["hoa quả", 72]]),
+  hwd("biển", "thiennhien", "thiennhien|nuoc|lon", [["bãi biển", 95], ["sóng", 78], ["cát", 62], ["đại dương", 88], ["hồ", 45]]),
+  hwd("núi", "thiennhien", "thiennhien|cao|da", [["đồi", 74], ["núi lửa", 90], ["đỉnh núi", 95], ["rừng", 48], ["đá", 55]]),
+  hwd("sông", "thiennhien", "thiennhien|nuoc|chay", [["suối", 78], ["hồ", 58], ["dòng sông", 95], ["cầu", 44], ["thuyền", 50], ["nước", 40]]),
+  hwd("mưa", "thiennhien", "thiennhien|nuoc|troi", [["ô", 62], ["mây", 66], ["mưa rào", 95], ["nắng", 40], ["gió", 55], ["bão", 60]]),
+  hwd("tuyết", "thiennhien", "thiennhien|trang|lanh", [["băng", 80], ["mùa đông", 72], ["tuyết rơi", 95], ["kem", 42], ["lạnh", 66]]),
+  hwd("hoa", "thiennhien", "thiennhien|cay|dep", [["hoa hồng", 95], ["lá", 55], ["vườn", 58], ["hoa cúc", 90], ["ong", 45]]),
+  hwd("trăng", "thiennhien", "thiennhien|troi|dem|sang", [["sao", 64], ["mặt trăng", 96], ["đêm", 60], ["trăng rằm", 93], ["mặt trời", 48]]),
+  hwd("bàn", "dodung", "dodung|go|phang", [["ghế", 72], ["bàn học", 95], ["bàn ăn", 93], ["gỗ", 50], ["tủ", 48]]),
+  hwd("ghế", "dodung", "dodung|ngoi", [["bàn", 72], ["ghế tựa", 95], ["sofa", 78], ["ghế gỗ", 90]]),
+  hwd("đèn", "dodung", "dodung|sang|dien", [["đèn bàn", 95], ["bóng đèn", 93], ["nến", 64], ["đèn pin", 88], ["điện", 55]]),
+  hwd("sách", "dodung", "dodung|giay|doc", [["thư viện", 70], ["bút", 50], ["sách giáo khoa", 96], ["truyện", 72], ["vở", 66], ["tiểu thuyết", 68]]),
+  hwd("kính", "dodung", "dodung|mat|trong", [["kính mắt", 95], ["gương", 60], ["mắt", 64], ["kính râm", 88], ["ống nhòm", 52]]),
+  hwd("điện thoại", "dodung", "dodung|dien|lienlac", [["điện thoại di động", 96], ["máy tính", 58], ["sạc", 52], ["tin nhắn", 64], ["điện thoại thông minh", 94]]),
+  hwd("đồng hồ", "dodung", "dodung|thoigian", [["đồng hồ đeo tay", 95], ["kim", 48], ["thời gian", 72], ["chuông", 50], ["lịch", 52]]),
+  hwd("xe đạp", "phuongtien", "phuongtien|haibanh|dap", [["xe máy", 62], ["bánh xe", 58], ["xe đạp điện", 90], ["xích", 45], ["xe đạp thể thao", 95]]),
+  hwd("xe máy", "phuongtien", "phuongtien|haibanh|dongco", [["xe đạp", 62], ["ô tô", 55], ["mũ bảo hiểm", 66], ["xe máy điện", 92], ["xe tay ga", 95]]),
+  hwd("ô tô", "phuongtien", "phuongtien|bonbanh|dongco", [["xe máy", 55], ["xe hơi", 96], ["tài xế", 55], ["xe buýt", 68], ["bánh xe", 50]], ["xe hơi"]),
+  hwd("máy bay", "phuongtien", "phuongtien|bay|dongco", [["sân bay", 72], ["phi công", 60], ["cánh", 48], ["máy bay chở khách", 95], ["trực thăng", 66]]),
+  hwd("tàu hỏa", "phuongtien", "phuongtien|duongray|dai", [["đường ray", 74], ["ga", 62], ["tàu điện", 80], ["tàu hỏa chở khách", 95], ["xe lửa", 93]], ["xe lửa"]),
+  hwd("thuyền", "phuongtien", "phuongtien|nuoc|nho", [["tàu", 72], ["buồm", 64], ["thuyền buồm", 93], ["chèo", 50], ["thuyền gỗ", 95]]),
+  hwd("sân bay", "diadiem", "diadiem|maybay|lon", [["máy bay", 72], ["ga", 55], ["sân bay quốc tế", 95], ["hành khách", 52], ["cảng hàng không", 90]]),
+  hwd("bệnh viện", "diadiem", "diadiem|yte|chuabenh", [["bác sĩ", 74], ["phòng khám", 82], ["bệnh viện đa khoa", 95], ["thuốc", 55], ["y tá", 66]]),
+  hwd("chợ", "diadiem", "diadiem|ban|dong", [["siêu thị", 70], ["chợ đêm", 93], ["hàng hóa", 55], ["chợ truyền thống", 95], ["cửa hàng", 60]]),
+  hwd("thư viện", "diadiem", "diadiem|sach|doc|yentinh", [["sách", 70], ["thư viện trường", 93], ["phòng đọc", 78], ["thủ thư", 60], ["thư viện quốc gia", 95]]),
+  hwd("trường học", "diadiem", "diadiem|hoc|nguoi", [["học sinh", 72], ["giáo viên", 66], ["lớp học", 74], ["trường tiểu học", 95], ["sân trường", 68]]),
+  hwd("bác sĩ", "nghe", "nghe|yte|chuabenh|nguoi", [["bệnh viện", 74], ["y tá", 72], ["bác sĩ đa khoa", 95], ["thuốc", 52], ["bệnh nhân", 64]]),
+  hwd("giáo viên", "nghe", "nghe|dayhoc|nguoi", [["học sinh", 70], ["trường học", 66], ["giáo viên chủ nhiệm", 95], ["bảng", 48], ["cô giáo", 90]]),
+  hwd("đầu bếp", "nghe", "nghe|nau|doan|nguoi", [["nấu ăn", 70], ["nhà hàng", 62], ["đầu bếp trưởng", 95], ["dao", 45], ["bếp", 66]]),
+  hwd("ca sĩ", "nghe", "nghe|hat|amnhac|nguoi", [["nhạc", 62], ["ca sĩ nổi tiếng", 93], ["sân khấu", 58], ["bài hát", 70], ["ca sỹ", 95]], ["ca sỹ"]),
+];
+const HW_BANK_MAP = {}; for (const w of HW_BANK) HW_BANK_MAP[w.word] = w;
+const HW_VOCAB = (() => { const s = new Set(); for (const w of HW_BANK) { s.add(w.word); for (const [a] of w.assoc) s.add(a); for (const v of w.variants || []) s.add(v); } return [...s].sort(); })();
+const HW_VOCAB_SET = new Set(HW_VOCAB);
+const HW_GROUPS = {}, HW_CATS = {};
+for (const w of HW_BANK) { HW_GROUPS[w.word] = w.groups; HW_CATS[w.word] = w.cat; }
+for (const w of HW_BANK) for (const [a] of w.assoc) if (!HW_GROUPS[a]) { HW_GROUPS[a] = w.groups; HW_CATS[a] = w.cat; }
+const hwNorm = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+function hwScore(secret, hint) {
+  const def = HW_BANK_MAP[secret]; if (!def) return 0;
+  if (hint === secret) return 100;
+  const cur = def.assoc.find(([w]) => w === hint); if (cur) return cur[1];
+  const ga = new Set(def.groups), gb = new Set(HW_GROUPS[hint] || []); let inter = 0;
+  ga.forEach((t) => { if (gb.has(t)) inter++; });
+  const union = ga.size + gb.size - inter; const j = union ? inter / union : 0;
+  return Math.min(88, Math.round((HW_CATS[hint] === def.cat ? 34 : 6) + 50 * j));
+}
+function hwAutoHint(secret, exclude) {
+  const def = HW_BANK_MAP[secret]; if (!def) return null;
+  for (const [w] of [...def.assoc].sort((a, b) => b[1] - a[1])) if (w !== secret && !exclude.includes(w)) return w;
+  return null;
+}
+function hwIsCorrect(secret, guess) { const g = hwNorm(guess); if (g === secret) return true; const def = HW_BANK_MAP[secret]; return !!def && (def.variants || []).some((v) => hwNorm(v) === g); }
+const hwGuesserPoints = (vong) => (vong === 1 ? 1 : 2);
+const hwSetterPoints = (vong, batch) => (vong === 1 ? batch : 2 * batch);
+function hwDealEnvelopes(n) { const pool = shuffle(HW_BANK.map((w) => w.word)); const out = []; for (let p = 0; p < n; p++) out.push(pool.slice(p * HW_ENVELOPE, (p + 1) * HW_ENVELOPE)); return out; }
+function hwRankCandidates(hints, pool) {
+  return pool.map((word) => ({ word, err: hints.reduce((acc, h) => acc + Math.abs(hwScore(word, h.word) - h.pct), 0) })).sort((a, b) => a.err - b.err);
+}
+
+/* ================= HIT, STAY — bộ bài + so bài ================= */
+const HS_DECK_SPEC = [[-1, 7], [1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1]];
+const HS_START_CHIPS = 30;
+function hsBuildDeck() {
+  const deck = [];
+  for (const [v, n] of HS_DECK_SPEC) for (let i = 1; i <= n; i++) deck.push({ id: `v${v}_${i}`, v });
+  return shuffle(deck);
+}
+const hsHandSum = (hand) => hand.reduce((a, c) => a + c.v, 0);
+const hsAnteForRound = (round) => Math.max(1, Math.ceil(round / 10));
+const hsRollLimit = () => 5 + rand(8);
+function hsShowdownWinners(entries, limit) {
+  if (!entries.length) return []; if (entries.length === 1) return [entries[0].idx];
+  const valid = entries.filter((e) => e.sum <= limit);
+  if (!valid.length) return entries.map((e) => e.idx);
+  const bestSum = Math.max(...valid.map((e) => e.sum)); const top = valid.filter((e) => e.sum === bestSum);
+  const bestCount = Math.max(...top.map((e) => e.count));
+  return top.filter((e) => e.count === bestCount).map((e) => e.idx);
+}
+function hsSplitPot(pot, winners, dealerIdx, seats) {
+  const out = new Map(); for (const w of winners) out.set(w, 0);
+  if (!winners.length || pot <= 0) return out;
+  const share = Math.floor(pot / winners.length); let rem = pot - share * winners.length;
+  for (const w of winners) out.set(w, share);
+  const ordered = [...winners].sort((a, b) => ((a - dealerIdx + seats) % seats) - ((b - dealerIdx + seats) % seats));
+  for (const w of ordered) { if (rem <= 0) break; out.set(w, out.get(w) + 1); rem--; }
+  return out;
+}
+/* ================= ENGINE CHỦ PHÒNG (host-authoritative) =================
+ * Toàn bộ trạng thái trận đấu chỉ tồn tại đầy đủ tại máy chủ phòng.
+ * Khách chỉ gửi hành động; engine kiểm chứng rồi chủ phòng phát bản
+ * trạng thái ĐÃ CHE thông tin bí mật riêng cho từng người chơi. */
+const nameOf = (room, pid) => { const p = room.players.find((x) => x.pid === pid); return p ? p.name : "Người chơi"; };
+const NF = { finished: false, winnerTokens: [], winPieces: 0 };
+
+function initGameState(game, order, room) {
+  const base = { kind: game, order, finished: false, recorded: false, message: "" };
+  if (game === "wallgo") {
+    const n = order.length, is2 = n === 2;
+    return { ...base, pieces: is2 ? wgInitialPieces2P() : [], walls: [], breaks: order.map(() => wgBreaksFor(n)), turnIdx: 0, phase: "place",
+      placeSeq: [...(is2 ? WG_PLACE_ORDER_2 : WG_PLACE_ORDER_3)], placeIdx: 0, round: 1, scores: order.map(() => 0), largest: order.map(() => 0), neutral: 49,
+      turnDeadline: Date.now() + WG_TURN_MS,
+      log: [is2 ? "Trận 2 người: quân tròn đã đặt sẵn — A ở B2 & F6, B ở F2 & B6. Đặt quân vuông theo thứ tự A → B → B → A. Trận này không có lượt phá tường." : "Trận 3 người: đặt quân theo thứ tự A → B → C → C → B → A; mỗi người 1 quân tròn + 1 quân vuông và 1 lượt phá tường cho cả ván."],
+      message: is2 ? "Giai đoạn đặt quân vuông: người chơi A đặt quân vuông đầu tiên lên một ô trống." : "Giai đoạn đặt quân: người chơi A chọn một loại quân (tròn hoặc vuông) và một ô trống để đặt." };
+  }
+  if (game === "hitstay") {
+    const hsPlayers = {};
+    for (const pid of order) hsPlayers[pid] = { chips: HS_START_CHIPS + ((room.lb[pid] && room.lb[pid].pieces) || 0), hand: [], publicIdx: -1, folded: false, stayed: false, out: false, betRound: 0, betTotal: 0, acted: false };
+    const st = { ...base, round: 1, pot: 0, phase: "reveal", hsPlayers, eliminated: [], log: ["Bàn Hit, Stay bắt đầu — chip khởi đầu của mỗi người = 30 chip + số Piece họ mang vào trận (Piece tích lũy trong phòng). Trận đấu tới khi chỉ còn một người còn chip."] };
+    hsStartHand(st); return st;
+  }
+  if (game === "equation") {
+    return { ...base, eqPhase: "create", eqSecrets: {}, eqAuto: {}, eqPending: {}, eqRound: 1, eqVan: 1, eqDeadline: Date.now() + 5 * 60 * 1000,
+      guesses: Object.fromEntries(order.map((t) => [t, []])),
+      message: "Giai đoạn tạo đề (5 phút): mỗi người tự tạo một phương trình bí mật đúng 9 ô cho đối thủ đoán. Hết giờ mà chưa có đề hợp lệ, hệ thống sẽ tự tạo một đề hợp lệ cho người đó." };
+  }
+  if (game === "colorlink") {
+    const boardIdx = rand(CL_BOARD_DEFS.length); const def = CL_BOARD_DEFS[boardIdx]; const first = rand(2);
+    return { ...base, clPhase: "place", clRound: 1, clScores: [0, 0], clBoardIdx: boardIdx, clPieces: clFixedPieces(def), clProofPieces: {}, clPaths: {},
+      clTurnIdx: first, clFirstIdx: first, clTurnCount: 0, clLastPlacer: null, clChallenger: null, clProver: null, clChooser: null,
+      clDeadline: Date.now() + 180000, clRoundWinner: null, clRoundReason: "",
+      clLog: [`Ván 1 trên bàn “${def.name}”. Tung đồng xu chọn người đi trước; lượt mở đầu đặt đúng 1 quân.`],
+      message: `Ván 1 — bàn “${def.name}”. Người thắng tung đồng xu đi trước và đặt 1 quân mở đầu (3 phút).` };
+  }
+  if (game === "cubes") {
+    return { ...base, round: 1, stacks: CB_CONFIGS.map((cfg) => cbGenStack(cfg)), roundStartedAt: Date.now(), answers: {},
+      cbScores: Object.fromEntries(order.map((t) => [t, 0])), message: "Đếm thật nhanh — đúng và nhanh tay nhất sẽ giành điểm cao nhất." };
+  }
+  if (game === "hiddenword") {
+    const envelopes = hwDealEnvelopes(order.length); const shuffled = shuffle(order);
+    return { ...base, hwPhase: "pick", hwVong: 1, hwOrder: shuffled, hwSetterIdx: 0, hwBatch: 1,
+      hwEnvelopes: Object.fromEntries(order.map((t, i) => [t, envelopes[i]])), hwUsedWords: Object.fromEntries(order.map((t) => [t, []])),
+      hwPicks: {}, hwHints: [], hwBatchHints: [], hwSubmissions: {}, hwRevealed: [], hwScores: Object.fromEntries(order.map((t) => [t, 0])),
+      hwPieces: Object.fromEntries(order.map((t) => [t, ((room.lb[t] && room.lb[t].pieces) || 0)])), hwSpent: Object.fromEntries(order.map((t) => [t, 0])),
+      hwExtraUsed: {}, hwTurnSetterPoints: 0, hwLastTurn: null, hwDeadline: Date.now() + 180000,
+      message: "Vòng 1 — mỗi người nhận một phong bì riêng gồm 5 danh từ. Hãy chọn 1 từ trong phong bì của bạn làm từ bí mật cho lượt ra đề của mình (chỉ bạn thấy phong bì của mình)." };
+  }
+  return base;
+}
+
+function applyGameAction(room, state, pid, action) {
+  if (state.finished) return NF;
+  switch (state.kind) {
+    case "wallgo": return wgApply(room, state, pid, action);
+    case "hitstay": return hsApply(room, state, pid, action);
+    case "equation": return eqApply(room, state, pid, action);
+    case "colorlink": return clApply(room, state, pid, action);
+    case "cubes": return cbApply(room, state, pid, action);
+    case "hiddenword": return hwApply(room, state, pid, action);
+    default: throw new Error("Game không hợp lệ.");
+  }
+}
+
+/* ---------- WALL GO engine ---------- */
+function wgParts(state) {
+  const walls = new Set(state.walls || []); const pieces = (state.pieces || []).map((p) => ({ ...p, pos: [...p.pos] }));
+  state.pieces = pieces;
+  return { order: state.order, walls, pieces, breaks: state.breaks || state.order.map(() => wgBreaksFor(state.order.length)) };
+}
+function wgSyncScores(state) { const { walls, pieces } = wgParts(state); const t = wgTerritory(walls, pieces, state.order.length); state.scores = t.totals; state.largest = t.largest; state.neutral = t.neutral; return t; }
+function wgLog(state, msg) { state.log = [...(state.log || []), msg].slice(-30); }
+function wgFinish(room, state, reason) {
+  const t = wgSyncScores(state); const order = state.order;
+  state.finished = true; state.phase = "over"; state.endReason = reason; state.turnDeadline = undefined;
+  const winners = wgWinners(t.totals, t.largest);
+  state.winnerTokens = winners.map((i) => order[i]).filter((tok) => room.players.some((m) => m.pid === tok));
+  state.draw = winners.length > 1;
+  const scoreTxt = order.map((_, i) => `${"ABC"[i]}: ${t.totals[i]} ô (vùng lớn nhất ${t.largest[i]})`).join(" · ");
+  state.message = winners.length > 1 ? `${reason} Hòa ở ngôi đầu sau cả hai tiêu chí. ${scoreTxt}.` : `${reason} Người chơi ${"ABC"[winners[0] || 0]} thắng! ${scoreTxt}.`;
+  return { finished: true, winnerTokens: state.winnerTokens, winPieces: GAMES.wallgo.winPieces, message: state.message };
+}
+function wgAdvanceTurn(room, state) {
+  const { walls, pieces, breaks } = wgParts(state);
+  state.movedPiece = undefined; state.movedFrom = undefined; state.pendingBreak = null;
+  if (wgPartitioned(walls, pieces)) return wgFinish(room, state, "Mọi vùng có quân đều chỉ còn quân của một người.");
+  const n = state.order.length;
+  if (!state.order.some((_, i) => wgHasLegalTurn(walls, pieces, i, breaks[i] || 0))) return wgFinish(room, state, "Bế tắc: không người chơi nào còn lượt đi hoàn chỉnh hợp lệ — vùng nhiều chủ giữ trung lập.");
+  let idx = state.turnIdx || 0;
+  for (let step = 0; step < n; step++) { idx = (idx + 1) % n; if (idx === 0) state.round = (state.round || 1) + 1; if (wgHasLegalTurn(walls, pieces, idx, breaks[idx] || 0)) break; wgLog(state, `Người chơi ${"ABC"[idx]} không còn lượt đi hoàn chỉnh — tự động bỏ lượt.`); }
+  state.turnIdx = idx; state.phase = "move"; state.turnDeadline = Date.now() + WG_TURN_MS; wgSyncScores(state);
+  return { ...NF, message: `Đến lượt người chơi ${"ABC"[idx]}.` };
+}
+function wgCompleteWall(room, state, wall) {
+  const walls = new Set(state.walls || []); walls.add(wall); state.walls = [...walls];
+  if (state.pendingBreak) { const breaks = state.breaks; breaks[state.turnIdx || 0] = Math.max(0, (breaks[state.turnIdx || 0] || 0) - 1); state.breaks = breaks; wgLog(state, `Người chơi ${"ABC"[state.turnIdx || 0]} đã dùng lượt phá tường của mình.`); state.pendingBreak = null; }
+  return wgAdvanceTurn(room, state);
+}
+function wgAdvancePlace(room, state) {
+  const next = (state.placeIdx || 0) + 1; state.placeIdx = next; state.turnDeadline = Date.now() + WG_TURN_MS;
+  if (next >= (state.placeSeq || []).length) { state.phase = "move"; state.turnIdx = 0; state.round = 1; wgSyncScores(state); return { ...NF, message: "Đặt quân xong — bắt đầu chơi! Người chơi A đi trước." }; }
+  state.turnIdx = state.placeSeq[next];
+  const kind = state.order.length === 2 ? "vuông" : wgRemainingKinds(state.pieces || [], state.turnIdx, state.order.length).map((k) => (k === "circle" ? "tròn" : "vuông")).join(" hoặc ");
+  return { ...NF, message: `Đặt quân: tới lượt người chơi ${"ABC"[state.turnIdx]} đặt quân ${kind}.` };
+}
+function wgTimeoutApply(room, state) {
+  const { walls, pieces, breaks } = wgParts(state); const turnIdx = state.turnIdx || 0;
+  if (state.phase === "place") {
+    wgLog(state, `Hết giờ đặt quân: hệ thống đặt ngẫu nhiên cho người chơi ${"ABC"[turnIdx]}.`);
+    const remaining = wgRemainingKinds(pieces, turnIdx, state.order.length); const kind = remaining[rand(remaining.length)] || "square";
+    const taken = wgOccupied(pieces); const empties = [];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (!taken.has(`${r},${c}`)) empties.push([r, c]);
+    const cell = empties[rand(empties.length)];
+    if (cell) { pieces.push({ id: wgMakePieceId(turnIdx, kind, pieces), owner: turnIdx, kind, pos: cell }); state.pieces = pieces; }
+    return wgAdvancePlace(room, state);
+  }
+  if (state.phase === "wall") {
+    const moved = pieces[state.movedPiece ?? -1];
+    if (moved) { const opts = wgWallOptions(walls, moved.pos); if (opts.length) { wgLog(state, `Hết giờ: hệ thống dựng ngẫu nhiên một tường cho người chơi ${"ABC"[turnIdx]}.`); return wgCompleteWall(room, state, opts[rand(opts.length)]); } }
+    return wgAdvanceTurn(room, state);
+  }
+  const turn = wgRandomTurn(walls, pieces, turnIdx, breaks[turnIdx] || 0);
+  if (!turn) { wgLog(state, `Hết giờ: người chơi ${"ABC"[turnIdx]} không còn nước đi — bỏ lượt.`); return wgAdvanceTurn(room, state); }
+  const w2 = new Set(walls); if (turn.path.breakWall) w2.delete(turn.path.breakWall); w2.add(turn.wall);
+  const dest = turn.path.cells[turn.path.cells.length - 1];
+  state.pieces = pieces.map((p) => (p.id === turn.pieceId ? { ...p, pos: [...dest] } : p)); state.walls = [...w2];
+  if (turn.path.breakWall) { breaks[turnIdx] = Math.max(0, (breaks[turnIdx] || 0) - 1); state.breaks = breaks; }
+  wgLog(state, `Hết giờ: hệ thống đi ngẫu nhiên một lượt hoàn chỉnh cho người chơi ${"ABC"[turnIdx]}.`);
+  return wgAdvanceTurn(room, state);
+}
+function wgApply(room, state, pid, action) {
+  const order = state.order; const turnIdx = state.turnIdx || 0;
+  if (order[turnIdx] !== pid) {
+    if (action.type === "timeout") { if (Date.now() < (state.turnDeadline || 0)) throw new Error("Chưa hết giờ của lượt này."); return wgTimeoutApply(room, state); }
+    if (action.type === "skip") { const tt = order[turnIdx]; const online = room.players.some((m) => m.pid === tt && m.online); if (tt && !online) return wgTimeoutApply(room, state); throw new Error("Người tới lượt vẫn đang ở trong phòng."); }
+    throw new Error("Chưa tới lượt của bạn.");
+  }
+  if (action.type === "timeout") { if (Date.now() < (state.turnDeadline || 0)) throw new Error("Chưa hết giờ của lượt này."); return wgTimeoutApply(room, state); }
+  if (action.type === "skip") throw new Error("Đang là lượt của bạn — hãy đi tiếp.");
+  const { walls, pieces, breaks } = wgParts(state);
+  if (state.phase === "place") {
+    if (action.type !== "place") throw new Error("Đang ở giai đoạn đặt quân — hãy chọn một ô trống để đặt quân.");
+    const { r, c } = action;
+    if (r === undefined || c === undefined || r < 0 || c < 0 || r > 6 || c > 6) throw new Error("Ô đặt quân không hợp lệ.");
+    if (wgOccupied(pieces).has(`${r},${c}`)) throw new Error("Ô đó đã có quân — hãy chọn ô trống khác.");
+    const remaining = wgRemainingKinds(pieces, turnIdx, order.length); let kind;
+    if (order.length === 2) kind = "square";
+    else if (action.kind === "circle" || action.kind === "square") { kind = action.kind; if (!remaining.includes(kind)) throw new Error("Bạn đã đặt loại quân đó rồi — hãy đặt loại còn lại."); }
+    else kind = remaining[0] || "square";
+    pieces.push({ id: wgMakePieceId(turnIdx, kind, pieces), owner: turnIdx, kind, pos: [r, c] }); state.pieces = pieces;
+    return wgAdvancePlace(room, state);
+  }
+  if (action.type === "move") {
+    if (state.phase !== "move") throw new Error("Bạn đã di chuyển rồi — hãy dựng tường, hoặc hủy nước đi để chọn lại.");
+    if (action.piece === undefined || !action.path || action.path.length < 2) throw new Error("Thiếu quân hoặc đường đi.");
+    const entry = pieces.map((p, i) => ({ p, i })).find(({ p, i }) => i === action.piece && p.owner === turnIdx);
+    if (!entry) throw new Error("Đó không phải quân của bạn.");
+    const start = entry.p.pos; const path = action.path;
+    if (path[0][0] !== start[0] || path[0][1] !== start[1]) throw new Error("Đường đi phải bắt đầu từ ô quân đang đứng.");
+    const match = wgPathsFor(walls, entry.p, pieces, breaks[turnIdx] || 0).find((p) => p.cells.length === path.length && p.cells.every((cell, i) => cell[0] === path[i][0] && cell[1] === path[i][1]));
+    if (!match) throw new Error(entry.p.kind === "circle" ? "Đường đi không hợp lệ: quân tròn đi 1 bước thẳng hoặc 2 bước rẽ 90°, không qua ô có quân, không qua tường (trừ khi phá)." : "Đường đi không hợp lệ: quân vuông đi 1–2 bước theo cùng một hướng thẳng, không qua ô có quân, không qua tường (trừ khi phá).");
+    const wAfter = new Set(walls); if (match.breakWall) wAfter.delete(match.breakWall);
+    const dest = match.cells[match.cells.length - 1];
+    if (!wgWallOptions(wAfter, dest).length) throw new Error("Đi tới đó sẽ không còn cạnh nào của ô đích để dựng tường — hãy chọn nước đi khác.");
+    if (match.breakWall) { walls.delete(match.breakWall); state.walls = [...walls]; }
+    entry.p.pos = [dest[0], dest[1]]; state.pieces = pieces;
+    state.movedPiece = entry.i; state.movedFrom = [start[0], start[1]]; state.pendingBreak = match.breakWall; state.phase = "wall";
+    return { ...NF, message: match.breakWall ? "Đã phá 1 tường trên đường đi và di chuyển xong — giờ dựng 1 tường trên cạnh của ô đích (quyền phá chỉ bị trừ khi dựng tường xong), hoặc Hủy để chọn lại." : "Đã di chuyển — giờ dựng 1 tường trên một cạnh của ô đích, hoặc Hủy để chọn lại." };
+  }
+  if (action.type === "wall") {
+    if (state.phase !== "wall") throw new Error("Hãy di chuyển trước.");
+    const moved = pieces[state.movedPiece ?? -1]; if (!moved) throw new Error("Chưa có quân nào di chuyển.");
+    if (!action.wall || !wgWallOptions(walls, moved.pos).includes(action.wall)) throw new Error("Chỉ dựng tường được trên 1 trong 4 cạnh của chính ô quân vừa di chuyển đang đứng, và cạnh đó phải chưa có tường.");
+    return wgCompleteWall(room, state, action.wall);
+  }
+  if (action.type === "cancel") {
+    if (state.phase !== "wall") throw new Error("Chưa có nước đi nào để hủy.");
+    const moved = pieces[state.movedPiece ?? -1];
+    if (moved && state.movedFrom) moved.pos = [state.movedFrom[0], state.movedFrom[1]];
+    if (state.pendingBreak) { walls.add(state.pendingBreak); state.walls = [...walls]; }
+    state.pieces = pieces; state.movedPiece = undefined; state.movedFrom = undefined; state.pendingBreak = null; state.phase = "move";
+    return { ...NF, message: "Đã hủy nước đi — vị trí quân, tường đã phá và quyền phá tường đã được khôi phục. Hãy chọn lại." };
+  }
+  throw new Error("Hành động không hợp lệ.");
+}
+
+/* ---------- HIT, STAY engine ---------- */
+function hsContenders(state) { return state.order.filter((t) => { const p = state.hsPlayers[t]; return p && !p.out && !p.folded; }); }
+function hsFindActor(state, fromIdx) {
+  const order = state.order, n = order.length, cur = state.currentBet || 0;
+  for (let k = 0; k < n; k++) { const i = (fromIdx + k) % n; const p = state.hsPlayers[order[i]]; if (!p || p.out || p.folded || p.chips <= 0) continue; if (p.acted && p.betRound === cur) continue; return i; }
+  return -1;
+}
+function hsBettingSettled(state) { const cur = state.currentBet || 0; return hsContenders(state).every((t) => { const p = state.hsPlayers[t]; return p.chips <= 0 || (p.acted && p.betRound === cur); }); }
+function hsNextHitActor(state, afterIdx) {
+  const order = state.order, n = order.length;
+  for (let k = 1; k <= n; k++) { const i = (afterIdx + k) % n; const p = state.hsPlayers[order[i]]; if (p && !p.out && !p.folded && !p.stayed) return i; }
+  return -1;
+}
+function hsStartHand(state) {
+  const order = state.order, players = state.hsPlayers, n = order.length, round = state.round || 1;
+  if (round <= 1 || state.dealerIdx === undefined) { const alive = order.map((t, i) => (players[t] && !players[t].out ? i : -1)).filter((i) => i >= 0); state.dealerIdx = alive[rand(alive.length)] ?? 0; }
+  else { let d = state.dealerIdx; for (let k = 0; k < n; k++) { d = (d + 1) % n; if (players[order[d]] && !players[order[d]].out) break; } state.dealerIdx = d; }
+  const ante = hsAnteForRound(round); state.limit = hsRollLimit(); const deck = hsBuildDeck(); state.pot = 0;
+  for (const tok of order) { const p = players[tok]; p.hand = []; p.publicIdx = -1; p.folded = false; p.stayed = false; p.betRound = 0; p.betTotal = 0; p.acted = false;
+    if (p.out) continue; const pay = Math.min(ante, p.chips); p.chips -= pay; p.betTotal += pay; state.pot += pay; p.hand = [deck.pop(), deck.pop(), deck.pop()]; }
+  state.deck = deck; state.showdownDone = false; state.phase = "reveal"; state.turnIdx = state.dealerIdx;
+  (state.log = state.log || []).push(`— Ván ${round}: góp bắt buộc ${ante} chip · 🎲 xúc xắc ra ${state.limit} (giới hạn của ván) · pot ${state.pot} chip. Mỗi người xem 3 lá của mình và chọn 1 lá công khai.`);
+}
+function hsBeginBetting(room, state, which) {
+  const players = state.hsPlayers, contenders = hsContenders(state);
+  for (const t of contenders) { players[t].betRound = 0; players[t].acted = false; }
+  state.currentBet = 0;
+  const stacks = contenders.map((t) => players[t].chips).filter((c) => c > 0);
+  state.betCap = stacks.length ? Math.min(...stacks) : 0;
+  state.phase = which;
+  const actor = hsFindActor(state, state.dealerIdx || 0);
+  if (actor < 0) { (state.log = state.log || []).push(which === "bet1" ? "Mọi người còn tranh pot đều đã all-in — bỏ qua vòng cược 1." : "Mọi người còn tranh pot đều đã all-in — bỏ qua vòng cược 2."); return which === "bet1" ? hsBeginHitStay(room, state) : hsShowdown(room, state); }
+  state.turnIdx = actor;
+  return { ...NF, message: which === "bet1" ? "Sang vòng cược 1." : "Sang vòng cược 2." };
+}
+function hsBeginHitStay(room, state) {
+  for (const t of hsContenders(state)) state.hsPlayers[t].stayed = false;
+  state.phase = "hitstay";
+  if (!(state.deck || []).length) { (state.log = state.log || []).push("Bộ bài đã hết ngay đầu giai đoạn rút — chuyển thẳng sang vòng cược 2."); return hsBeginBetting(room, state, "bet2"); }
+  state.turnIdx = hsNextHitActor(state, (state.dealerIdx || 0) - 1);
+  return { ...NF, message: "Sang giai đoạn Hit / Stay." };
+}
+function hsAfterBet(room, state) {
+  if (hsContenders(state).length === 1) return hsAwardUncontested(room, state);
+  if (hsBettingSettled(state)) return state.phase === "bet1" ? hsBeginHitStay(room, state) : hsShowdown(room, state);
+  const next = hsFindActor(state, (state.turnIdx || 0) + 1); if (next >= 0) state.turnIdx = next;
+  return { ...NF, message: "Đã ghi nhận hành động cược." };
+}
+function hsAfterHit(room, state) {
+  if (!(state.deck || []).length) { (state.log = state.log || []).push("Bộ bài đã hết — kết thúc giai đoạn rút bài, sang vòng cược 2."); return hsBeginBetting(room, state, "bet2"); }
+  const next = hsNextHitActor(state, state.turnIdx || 0);
+  if (next < 0) return hsBeginBetting(room, state, "bet2");
+  state.turnIdx = next;
+  return { ...NF, message: "Đã ghi nhận." };
+}
+function hsAwardUncontested(room, state) {
+  const winner = hsContenders(state)[0]; const pot = state.pot || 0;
+  state.hsPlayers[winner].chips += pot; state.pot = 0;
+  (state.log = state.log || []).push(`Mọi người khác đều Fold — ${nameOf(room, winner)} nhận toàn bộ pot ${pot} chip, ván kết thúc ngay.`);
+  return hsEndHand(room, state);
+}
+function hsShowdown(room, state) {
+  state.showdownDone = true; const players = state.hsPlayers, order = state.order, log = (state.log = state.log || []);
+  const contenders = hsContenders(state);
+  const entries = contenders.map((t) => ({ idx: order.indexOf(t), sum: hsHandSum(players[t].hand), count: players[t].hand.length }));
+  const limit = state.limit || 0;
+  for (const e of entries) { const t = order[e.idx]; log.push(`So bài — ${nameOf(room, t)}: tổng ${e.sum} với ${e.count} lá${e.sum > limit ? ` (vượt giới hạn ${limit})` : ""}: [${players[t].hand.map((c) => c.v).join(", ")}].`); }
+  const winnerIdxs = hsShowdownWinners(entries, limit);
+  const payouts = hsSplitPot(state.pot || 0, winnerIdxs, state.dealerIdx || 0, order.length);
+  const allBust = entries.length > 0 && entries.every((e) => e.sum > limit);
+  for (const [idx, amt] of payouts) players[order[idx]].chips += amt;
+  const winNames = winnerIdxs.map((i) => `${nameOf(room, order[i])} +${payouts.get(i) || 0}`).join(", ");
+  log.push(allBust ? `Tất cả đều vượt giới hạn ${limit} — pot chia đều cho những người còn tranh pot: ${winNames} chip.` : `Thắng pot: ${winNames} chip.`);
+  state.pot = 0;
+  return hsEndHand(room, state);
+}
+function hsEndHand(room, state) {
+  const players = state.hsPlayers, order = state.order, log = (state.log = state.log || []);
+  const newlyOut = order.filter((t) => !players[t].out && players[t].chips <= 0);
+  for (const t of newlyOut) { players[t].out = true; log.push(`${nameOf(room, t)} đã hết chip và rời bàn.`); }
+  if (newlyOut.length) { const dealer = state.dealerIdx || 0; const dist = (t) => (order.indexOf(t) - dealer + order.length) % order.length; const sorted = [...newlyOut].sort((a, b) => dist(b) - dist(a)); state.eliminated = [...(state.eliminated || []), ...sorted]; }
+  const alive = order.filter((t) => !players[t].out);
+  if (alive.length > 1) { state.phase = "roundEnd"; return { ...NF, message: "Ván kết thúc." }; }
+  state.finished = true; state.phase = "finished";
+  state.ranking = [...alive, ...[...(state.eliminated || [])].reverse()];
+  state.winnerTokens = alive.filter((t) => room.players.some((m) => m.pid === t)); state.draw = false;
+  state.message = alive.length ? `${nameOf(room, alive[0])} là người cuối cùng còn chip — thắng cả bàn Hit, Stay!` : "Cả bàn cùng hết chip — không còn người thắng.";
+  log.push(state.message);
+  return { finished: true, winnerTokens: state.winnerTokens, winPieces: GAMES.hitstay.winPieces, message: state.message };
+}
+function hsApply(room, state, pid, action) {
+  const players = state.hsPlayers, me = players[pid];
+  if (!me) throw new Error("Bạn không có ở bàn này.");
+  const order = state.order, log = (state.log = state.log || []), phase = state.phase || "";
+  if (phase === "reveal") {
+    if (action.type === "skip") {
+      const absent = order.find((t) => { const p = players[t]; return !p.out && p.publicIdx < 0 && !room.players.some((m) => m.pid === t && m.online); });
+      if (!absent) throw new Error("Không có ai vắng mặt cần chọn hộ.");
+      const p = players[absent]; p.publicIdx = p.hand.reduce((bi, c, i) => (c.v > p.hand[bi].v ? i : bi), 0);
+      log.push(`${nameOf(room, absent)} vắng mặt — hệ thống chọn hộ lá công khai.`);
+      if (order.every((t) => players[t].out || players[t].publicIdx >= 0)) return hsBeginBetting(room, state, "bet1");
+      return { ...NF, message: "Đã chọn hộ lá công khai." };
+    }
+    if (action.type !== "reveal") throw new Error("Đang chờ mọi người chọn lá công khai.");
+    if (me.out) throw new Error("Bạn đã bị loại khỏi trận.");
+    if (me.publicIdx >= 0) throw new Error("Bạn đã chọn lá công khai rồi.");
+    const idx = action.piece ?? -1;
+    if (idx < 0 || idx > 2 || !me.hand[idx]) throw new Error("Hãy chọn 1 trong 3 lá của bạn để công khai.");
+    me.publicIdx = idx; log.push(`${nameOf(room, pid)} đã chọn lá công khai.`);
+    if (order.every((t) => players[t].out || players[t].publicIdx >= 0)) return hsBeginBetting(room, state, "bet1");
+    return { ...NF, message: "Đã ghi nhận lá công khai — chờ mọi người chọn xong." };
+  }
+  if (phase === "bet1" || phase === "bet2") {
+    const turnPid = order[state.turnIdx ?? -1];
+    if (action.type === "skip") {
+      if (!turnPid || room.players.some((m) => m.pid === turnPid && m.online)) throw new Error("Người tới lượt vẫn đang ở trong phòng.");
+      const tp = players[turnPid]; const toCall = (state.currentBet || 0) - tp.betRound;
+      if (toCall <= 0) { tp.acted = true; log.push(`${nameOf(room, turnPid)} vắng mặt — tự động Check.`); } else { tp.folded = true; log.push(`${nameOf(room, turnPid)} vắng mặt — tự động Fold.`); }
+      return hsAfterBet(room, state);
+    }
+    if (turnPid !== pid) throw new Error("Chưa tới lượt cược của bạn.");
+    if (me.folded || me.out) throw new Error("Bạn không còn tranh pot ở ván này.");
+    if (me.chips <= 0) throw new Error("Bạn đã all-in — không cần hành động thêm.");
+    const cur = state.currentBet || 0, toCall = cur - me.betRound;
+    if (action.type === "check") { if (toCall > 0) throw new Error(`Cần theo thêm ${toCall} chip — hãy Call, Raise hoặc Fold.`); me.acted = true; log.push(`${nameOf(room, pid)} Check.`); }
+    else if (action.type === "call") { if (toCall <= 0) throw new Error("Không cần theo thêm — hãy Check."); const pay = Math.min(toCall, me.chips); me.chips -= pay; me.betRound += pay; me.betTotal += pay; state.pot = (state.pot || 0) + pay; me.acted = true; log.push(`${nameOf(room, pid)} Call +${pay} chip${me.chips <= 0 ? " (all-in)" : ""}.`); }
+    else if (action.type === "raise") {
+      const raiseTo = action.amount || 0, cap = state.betCap || 0;
+      if (raiseTo <= cur) throw new Error("Raise phải cao hơn mức cược hiện tại của vòng.");
+      if (raiseTo > cap) throw new Error(`Trần cược vòng này là ${cap} chip — chốt theo người ít chip nhất còn tranh pot lúc đầu vòng.`);
+      const cost = raiseTo - me.betRound; if (cost > me.chips) throw new Error("Bạn không đủ chip cho mức Raise này.");
+      me.chips -= cost; me.betRound = raiseTo; me.betTotal += cost; state.pot = (state.pot || 0) + cost; state.currentBet = raiseTo;
+      for (const t of hsContenders(state)) players[t].acted = t === pid;
+      log.push(`${nameOf(room, pid)} Raise — tổng cược vòng này lên ${raiseTo} chip (trả thêm ${cost})${me.chips <= 0 ? " (all-in)" : ""}.`);
+    }
+    else if (action.type === "fold") { me.folded = true; log.push(`${nameOf(room, pid)} Fold — chip đã góp vẫn nằm trong pot.`); }
+    else throw new Error("Hành động cược không hợp lệ.");
+    return hsAfterBet(room, state);
+  }
+  if (phase === "hitstay") {
+    const turnPid = order[state.turnIdx ?? -1];
+    if (action.type === "skip") {
+      if (!turnPid || room.players.some((m) => m.pid === turnPid && m.online)) throw new Error("Người tới lượt vẫn đang ở trong phòng.");
+      players[turnPid].stayed = true; log.push(`${nameOf(room, turnPid)} vắng mặt — tự động Stay.`);
+      return hsAfterHit(room, state);
+    }
+    if (turnPid !== pid) throw new Error("Chưa tới lượt rút bài của bạn.");
+    if (action.type === "hit") { const deck = state.deck || []; if (!deck.length) throw new Error("Bộ bài đã hết."); const card = deck.pop(); me.hand.push(card); log.push(`${nameOf(room, pid)} Hit — nhận lá ${card.v} (lá ngửa, mọi người đều thấy).`); }
+    else if (action.type === "stay") { me.stayed = true; log.push(`${nameOf(room, pid)} Stay — dừng rút bài trong ván này.`); }
+    else throw new Error("Hãy chọn Hit hoặc Stay.");
+    return hsAfterHit(room, state);
+  }
+  if (phase === "roundEnd") {
+    if (action.type !== "next") throw new Error("Ván đã kết thúc — hãy bấm sang ván tiếp theo.");
+    state.round = (state.round || 1) + 1; hsStartHand(state);
+    return { ...NF, message: `Sang ván ${state.round}.` };
+  }
+  throw new Error("Hành động không hợp lệ.");
+}
+
+/* ---------- EQUATION engine ---------- */
+function eqFinish(state, winner) {
+  state.finished = true; state.eqPhase = "done"; state.eqDeadline = undefined;
+  state.winnerToken = winner; state.winnerTokens = [winner];
+  state.message = "Đã có người giải đúng phương trình của đối thủ — ván đấu kết thúc!";
+  return { finished: true, winnerTokens: [winner], winPieces: GAMES.equation.winPieces, message: state.message };
+}
+function eqResolveCreate(room, state) {
+  const secrets = (state.eqSecrets = state.eqSecrets || {}), auto = (state.eqAuto = state.eqAuto || {}); const autoNames = [];
+  for (const t of state.order) if (!secrets[t]) { secrets[t] = eqGenSecret(); auto[t] = true; autoNames.push(nameOf(room, t)); }
+  state.eqPhase = "guess"; state.eqRound = 1; state.eqPending = {}; state.eqDeadline = Date.now() + 5 * 60 * 1000;
+  state.message = autoNames.length ? `Hết giờ tạo đề — hệ thống đã tự tạo một phương trình hợp lệ cho ${autoNames.join(", ")}. Bắt đầu lượt đoán 1!` : "Cả hai đã khóa đề — bắt đầu lượt đoán 1!";
+}
+function eqResolveRound(state) {
+  const [a, b] = state.order; const secrets = state.eqSecrets || {}, pend = state.eqPending || {}, guesses = (state.guesses = state.guesses || {});
+  const correct = {};
+  for (const t of state.order) { const list = (guesses[t] = guesses[t] || []); const opp = t === a ? b : a; const g = pend[t];
+    if (!g) { list.push({ timeout: true }); correct[t] = false; } else { const fb = eqFeedback(g, secrets[opp] || []); list.push({ syms: g, fb }); correct[t] = fb.every((f) => f === "g"); } }
+  state.eqPending = {}; const round = state.eqRound || 1;
+  if (correct[a] && correct[b]) {
+    state.eqVan = (state.eqVan || 1) + 1; state.eqPhase = "create"; state.eqSecrets = {}; state.eqAuto = {}; state.eqRound = 1;
+    state.guesses = Object.fromEntries(state.order.map((t) => [t, []])); state.eqDeadline = Date.now() + 5 * 60 * 1000;
+    state.message = `Cả hai cùng giải đúng ở lượt ${round} — hòa ván! Đấu lại ván ${state.eqVan}: mỗi người tạo một đề mới (5 phút).`;
+    return null;
+  }
+  if (correct[a]) return eqFinish(state, a);
+  if (correct[b]) return eqFinish(state, b);
+  state.eqRound = round + 1; state.eqDeadline = Date.now() + 5 * 60 * 1000;
+  state.message = `Lượt ${round} đã có kết quả — sang lượt ${round + 1}.`;
+  return null;
+}
+function eqAdvanceIfExpired(room, state) {
+  let result = null, guard = 0;
+  while (!state.finished && state.eqDeadline && Date.now() >= state.eqDeadline && guard++ < 6) {
+    if (state.eqPhase === "create") eqResolveCreate(room, state);
+    else if (state.eqPhase === "guess") result = eqResolveRound(state) || result;
+    else break;
+  }
+  return result;
+}
+function eqApply(room, state, pid, action) {
+  const phaseBefore = state.eqPhase, roundBefore = state.eqRound;
+  const expired = eqAdvanceIfExpired(room, state);
+  if (state.finished) return expired || { finished: true, winnerTokens: state.winnerTokens || [], winPieces: GAMES.equation.winPieces, message: state.message };
+  if (action.type === "tick") return { ...NF, message: state.message || "Đã cập nhật đồng hồ." };
+  if (action.type === "eqSecret") {
+    if (phaseBefore !== "create" || state.eqPhase !== "create") throw new Error("Đã hết giờ tạo đề — hệ thống đã tự tạo một đề hợp lệ cho bạn.");
+    const secrets = (state.eqSecrets = state.eqSecrets || {});
+    if (secrets[pid]) throw new Error("Bạn đã khóa phương trình của mình rồi — đề không đổi được nữa.");
+    const chk = eqValidateSecret(action.syms || []); if (!chk.ok) throw new Error(chk.error);
+    secrets[pid] = [...action.syms];
+    if (state.order.every((t) => secrets[t])) { state.eqPhase = "guess"; state.eqRound = 1; state.eqPending = {}; state.eqDeadline = Date.now() + 5 * 60 * 1000; state.message = "Cả hai đã khóa đề — bắt đầu lượt đoán 1!"; }
+    else state.message = "Đã khóa đề của bạn — đang chờ đối thủ khóa đề…";
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "eqGuess") {
+    if (state.eqPhase !== "guess") throw new Error("Chưa tới giai đoạn đoán.");
+    if (phaseBefore !== "guess" || roundBefore !== state.eqRound) throw new Error("Đã hết giờ của lượt trước — chuỗi đoán này không được ghi nhận.");
+    const pend = (state.eqPending = state.eqPending || {});
+    if (pend[pid]) throw new Error("Bạn đã gửi chuỗi đoán của lượt này rồi — hãy chờ kết quả lượt.");
+    const chk = eqValidateGuess(action.syms || []); if (!chk.ok) throw new Error(chk.error);
+    pend[pid] = [...action.syms];
+    if (state.order.every((t) => pend[t])) { const res = eqResolveRound(state); if (res) return res; return { ...NF, message: state.message }; }
+    return { ...NF, message: "Đã gửi. Đang chờ kết quả lượt." };
+  }
+  throw new Error("Hành động không hợp lệ.");
+}
+
+/* ---------- COLOR LINK engine ---------- */
+const clName = (room, state, idx) => nameOf(room, state.order[idx]);
+function clStartProve(state, challenger, prover) { state.clPhase = "prove"; state.clChallenger = challenger; state.clProver = prover; state.clProofPieces = {}; state.clPaths = {}; state.clDeadline = Date.now() + 300000; }
+function clAwardPoint(room, state, winnerIdx, reason) {
+  const scores = (state.clScores = state.clScores || [0, 0]); scores[winnerIdx] = (scores[winnerIdx] || 0) + 1;
+  state.clRoundWinner = winnerIdx; state.clRoundReason = reason; state.clDeadline = 0;
+  const log = (state.clLog = state.clLog || []); const round = state.clRound || 1; const winnerName = clName(room, state, winnerIdx);
+  if ((scores[winnerIdx] || 0) >= CL_WIN_SCORE || round >= CL_MAX_ROUNDS) {
+    state.clPhase = "matchEnd"; state.finished = true;
+    const winnerToken = state.order[winnerIdx]; state.winnerTokens = [winnerToken];
+    state.message = `${winnerName} thắng ván ${round} (${reason}) và thắng cả trận với tỷ số ${scores[0]}–${scores[1]}!`;
+    log.push(`Ván ${round}: ${winnerName} ghi điểm — ${reason}. Trận kết thúc ${scores[0]}–${scores[1]}.`);
+    return { finished: true, winnerTokens: [winnerToken], winPieces: GAMES.colorlink.winPieces, message: state.message };
+  }
+  state.clPhase = "roundEnd";
+  state.message = `${winnerName} thắng ván ${round}: ${reason} Tỷ số trận ${scores[0]}–${scores[1]}.`;
+  log.push(`Ván ${round}: ${winnerName} ghi điểm — ${reason}. Tỷ số ${scores[0]}–${scores[1]}.`);
+  return null;
+}
+function clAdvanceIfExpired(room, state) {
+  let result = null, guard = 0;
+  while (!state.finished && state.clDeadline && Date.now() >= state.clDeadline && guard++ < 4) {
+    if (state.clPhase === "choose") { const chooser = state.clChooser ?? 0; const first = Math.random() < 0.5 ? chooser : 1 - chooser; state.clFirstIdx = first; state.clTurnIdx = first; state.clPhase = "place"; state.clDeadline = Date.now() + 180000; state.message = `Hết 3 phút chọn thứ tự — hệ thống chọn ngẫu nhiên ${clName(room, state, first)} đi trước.`; }
+    else if (state.clPhase === "place") { const loser = state.clTurnIdx || 0; result = clAwardPoint(room, state, 1 - loser, `${clName(room, state, loser)} hết 3 phút mà chưa hoàn thành lượt đặt quân.`) || result; }
+    else if (state.clPhase === "prove") { result = clAwardPoint(room, state, state.clChallenger ?? 0, "hết 5 phút chứng minh mà chưa nối hợp lệ được toàn bộ các cặp.") || result; }
+    else break;
+  }
+  return result;
+}
+function clApply(room, state, pid, action) {
+  const expired = clAdvanceIfExpired(room, state);
+  if (state.finished) return expired || { finished: true, winnerTokens: state.winnerTokens || [], winPieces: GAMES.colorlink.winPieces, message: state.message };
+  if (action.type === "tick") return { ...NF, message: state.message || "Đã cập nhật đồng hồ." };
+  const order = state.order; const myIdx = order.indexOf(pid);
+  if (myIdx < 0) throw new Error("Bạn không ở trong trận này.");
+  const def = CL_BOARD_DEFS[state.clBoardIdx || 0]; const pieces = (state.clPieces = state.clPieces || {});
+  if (action.type === "clChoose") {
+    if (state.clPhase !== "choose") throw new Error("Chưa tới giai đoạn chọn thứ tự.");
+    if (myIdx !== state.clChooser) throw new Error("Chỉ người thua ván trước mới được chọn thứ tự đi.");
+    const chooser = state.clChooser || 0; const first = action.value === 1 ? chooser : 1 - chooser;
+    state.clFirstIdx = first; state.clTurnIdx = first; state.clPhase = "place"; state.clDeadline = Date.now() + 180000;
+    state.message = `Ván ${state.clRound}: ${clName(room, state, first)} đi trước — đặt 1 quân mở đầu (3 phút).`;
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "clPlace") {
+    if (state.clPhase !== "place") throw new Error("Chưa tới giai đoạn đặt quân.");
+    if (myIdx !== state.clTurnIdx) throw new Error("Chưa tới lượt đặt quân của bạn.");
+    const need = (state.clTurnCount || 0) === 0 ? 1 : 2;
+    const placements = action.placements || [];
+    const chk = clValidatePlacementTurn(def, pieces, placements, need); if (!chk.ok) throw new Error(chk.error);
+    for (const p of placements) pieces[clKey(p.r, p.c)] = p.sym;
+    state.clLastPlacer = myIdx; state.clTurnCount = (state.clTurnCount || 0) + 1;
+    const next = 1 - myIdx;
+    if (!clCanCompleteTurn(def, pieces, 2)) { clStartProve(state, next, myIdx); state.message = `Kho/ô trống không còn đủ cho một lượt 2 quân khác màu — ${clName(room, state, myIdx)} (người đặt gần nhất) phải chứng minh bố cục hiện tại trong 5 phút.`; return { ...NF, message: state.message }; }
+    state.clTurnIdx = next; state.clDeadline = Date.now() + 180000;
+    state.message = `${clName(room, state, myIdx)} đã đặt quân. Tới lượt ${clName(room, state, next)}: đặt ${need === 1 ? "2" : "2"} quân khác màu, hoặc tuyên bố “Không thể nối”.`;
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "clChallenge") {
+    if (state.clPhase !== "place") throw new Error("Chỉ tuyên bố được trong giai đoạn đặt quân.");
+    if (myIdx !== state.clTurnIdx) throw new Error("Chưa tới lượt của bạn.");
+    if (state.clLastPlacer === null || state.clLastPlacer === undefined || state.clLastPlacer === myIdx) throw new Error("Chỉ tuyên bố “Không thể nối” được ngay sau một lượt đặt hoàn tất của đối thủ.");
+    clStartProve(state, myIdx, state.clLastPlacer);
+    state.message = `${clName(room, state, myIdx)} tuyên bố “Không thể nối”! ${clName(room, state, state.clLastPlacer)} phải chứng minh bằng cách nối toàn bộ các cặp trong 5 phút.`;
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "clAddPiece" || action.type === "clRemovePiece") {
+    if (state.clPhase !== "prove") throw new Error("Chưa tới giai đoạn chứng minh.");
+    if (myIdx !== state.clProver) throw new Error("Chỉ người chứng minh mới được bổ sung quân.");
+    const proof = (state.clProofPieces = state.clProofPieces || {}), paths = (state.clPaths = state.clPaths || {});
+    if (action.type === "clRemovePiece") {
+      const k = clKey(action.r ?? -1, action.c ?? -1); const sym = proof[k];
+      if (!sym) throw new Error("Chỉ gỡ được quân bổ sung trong giai đoạn chứng minh — quân đã thách đấu giữ nguyên vị trí.");
+      delete proof[k]; delete paths[sym];
+      state.message = `Đã gỡ quân ${sym} bổ sung (đường của màu ${sym} đã được xóa theo).`;
+      return { ...NF, message: state.message };
+    }
+    const sym = action.sym || "";
+    if (!CL_SYMS.includes(sym)) throw new Error("Quân bổ sung phải lấy từ kho A–N.");
+    const merged = { ...pieces, ...proof }; const counts = clCounts(merged);
+    if ((counts[sym] || 0) !== 1) throw new Error(`Chỉ bổ sung được quân thứ hai cho màu đang lẻ — màu ${sym} hiện có ${counts[sym] || 0} quân.`);
+    const r = action.r ?? -1, c = action.c ?? -1, k = clKey(r, c);
+    if (r < 0 || c < 0 || r >= def.rows || c >= def.cols || merged[k] || clBlockedSet(def).has(k)) throw new Error("Ô đặt quân bổ sung phải là ô chơi được và đang trống.");
+    proof[k] = sym; state.message = `Đã bổ sung quân ${sym}. Hãy vẽ đường nối cho mọi cặp.`;
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "clPaths") {
+    if (state.clPhase !== "prove") throw new Error("Chưa tới giai đoạn chứng minh.");
+    if (myIdx !== state.clProver) throw new Error("Chỉ người chứng minh mới được vẽ đường.");
+    const clean = {};
+    for (const [sym, path] of Object.entries(action.proofPaths || {})) { if (![...CL_SYMS, "X", "Y"].includes(sym)) continue; clean[sym] = (path || []).filter(([r, c]) => r >= 0 && c >= 0 && r < def.rows && c < def.cols).slice(0, def.rows * def.cols); }
+    state.clPaths = clean;
+    return { ...NF, message: "Đã lưu bản vẽ chứng minh." };
+  }
+  if (action.type === "clSubmitProof") {
+    if (state.clPhase !== "prove") throw new Error("Chưa tới giai đoạn chứng minh.");
+    if (myIdx !== state.clProver) throw new Error("Chỉ người chứng minh mới được nộp chứng minh.");
+    const merged = { ...pieces, ...(state.clProofPieces || {}) };
+    const res = clValidateProof(def, merged, state.clPaths || {});
+    if (!res.ok) throw new Error(res.error || "Bản chứng minh chưa hợp lệ — hãy sửa lại rồi nộp tiếp.");
+    const done = clAwardPoint(room, state, myIdx, `chứng minh thành công — nối hợp lệ đồng thời cả ${res.total} cặp trên bàn.`);
+    return done || { ...NF, message: state.message };
+  }
+  if (action.type === "clConcede") {
+    if (state.clPhase !== "prove") throw new Error("Chưa tới giai đoạn chứng minh.");
+    if (myIdx !== state.clProver) throw new Error("Chỉ người chứng minh mới được chấp nhận thua.");
+    const done = clAwardPoint(room, state, state.clChallenger ?? 0, "người chứng minh chấp nhận thua.");
+    return done || { ...NF, message: state.message };
+  }
+  if (action.type === "clNext") {
+    if (state.clPhase !== "roundEnd") throw new Error("Ván chưa kết thúc.");
+    const loser = 1 - (state.clRoundWinner ?? 0);
+    state.clRound = (state.clRound || 1) + 1;
+    state.clBoardIdx = ((state.clBoardIdx || 0) + 1) % CL_BOARD_DEFS.length;
+    const ndef = CL_BOARD_DEFS[state.clBoardIdx];
+    state.clPieces = clFixedPieces(ndef); state.clProofPieces = {}; state.clPaths = {}; state.clTurnCount = 0;
+    state.clLastPlacer = null; state.clChallenger = null; state.clProver = null; state.clRoundWinner = null; state.clRoundReason = "";
+    state.clPhase = "choose"; state.clChooser = loser; state.clDeadline = Date.now() + 180000;
+    (state.clLog = state.clLog || []).push(`Ván ${state.clRound} trên bàn “${ndef.name}”. ${clName(room, state, loser)} thua ván trước nên được chọn thứ tự đi.`);
+    state.message = `Ván ${state.clRound} — bàn “${ndef.name}”. ${clName(room, state, loser)} (người thua ván trước) chọn đi trước hay đi sau trong 3 phút.`;
+    return { ...NF, message: state.message };
+  }
+  throw new Error("Hành động không hợp lệ.");
+}
+
+/* ---------- COUNT THE CUBES engine ---------- */
+function cbApply(room, state, pid, action) {
+  const round = state.round || 1; const cfg = CB_CONFIGS[round - 1];
+  const answers = (state.answers = state.answers || {}); const key = String(round);
+  const roundAnswers = (answers[key] = answers[key] || {});
+  if (action.type === "answer") {
+    if (roundAnswers[pid]) throw new Error("Bạn đã trả lời câu này rồi.");
+    const stack = (state.stacks || [])[round - 1]; if (!stack) throw new Error("Câu hỏi không tồn tại.");
+    const elapsed = (Date.now() - (state.roundStartedAt || Date.now())) / 1000;
+    const remaining = Math.max(0, cfg.time - elapsed);
+    const correct = action.value !== null && action.value !== undefined && action.value === stack.total;
+    const points = correct ? 100 + Math.ceil(remaining) * 2 : 0;
+    roundAnswers[pid] = { value: action.value ?? null, correct, points };
+    const scores = (state.cbScores = state.cbScores || {}); scores[pid] = (scores[pid] || 0) + points;
+  } else if (action.type === "expire") {
+    const elapsed = (Date.now() - (state.roundStartedAt || Date.now())) / 1000;
+    if (elapsed < cfg.time + 1) return { ...NF, message: "Chưa hết giờ." };
+    for (const m of room.players) if (state.order.includes(m.pid) && !roundAnswers[m.pid]) roundAnswers[m.pid] = { value: null, correct: false, points: 0 };
+    for (const t of state.order) if (!roundAnswers[t]) roundAnswers[t] = { value: null, correct: false, points: 0 };
+  } else throw new Error("Hành động không hợp lệ.");
+  const allAnswered = state.order.every((t) => roundAnswers[t]);
+  if (!allAnswered) return { ...NF, message: "Đã ghi nhận đáp án." };
+  if (round >= CB_CONFIGS.length) {
+    state.finished = true; const scores = state.cbScores || {};
+    const best = Math.max(...state.order.map((t) => scores[t] || 0));
+    const winnerTokens = state.order.filter((t) => (scores[t] || 0) === best);
+    state.winnerTokens = winnerTokens; state.draw = winnerTokens.length > 1;
+    state.message = `Đua đếm khối kết thúc — điểm cao nhất ${best}.`;
+    return { finished: true, winnerTokens, winPieces: GAMES.cubes.winPieces, message: state.message };
+  }
+  state.round = round + 1; state.roundStartedAt = Date.now();
+  return { ...NF, message: `Sang câu ${round + 1}.` };
+}
+
+/* ---------- HIDDEN WORD engine ---------- */
+const hwSetterPid = (state) => (state.hwOrder || [])[state.hwSetterIdx || 0] || "";
+function hwStartTurn(room, state) {
+  const setter = hwSetterPid(state);
+  state.hwSecret = (state.hwPicks || {})[setter]; state.hwBatch = 1; state.hwHints = []; state.hwBatchHints = [];
+  state.hwSubmissions = {}; state.hwRevealed = []; state.hwExtraUsed = {}; state.hwTurnSetterPoints = 0;
+  state.hwPhase = "hint"; state.hwDeadline = Date.now() + 15 * 60 * 1000;
+  state.message = `Lượt ra đề của ${nameOf(room, setter)} — đợt 1: người ra đề gửi tối đa ${HW_MAX_HINTS} gợi ý; gợi ý đạt từ ${HW_HINT_THRESHOLD}% sẽ kết thúc ngay giai đoạn gợi ý.`;
+}
+function hwEndHintPhase(state, byThreshold) {
+  const secret = state.hwSecret || "";
+  if (!byThreshold) { const published = (state.hwHints || []).map((h) => h.word); const auto = hwAutoHint(secret, published); if (auto) (state.hwHints = state.hwHints || []).push({ word: auto, pct: hwScore(secret, auto), auto: true, batch: state.hwBatch || 1 }); }
+  state.hwPhase = "guess"; state.hwSubmissions = {}; state.hwDeadline = Date.now() + 5 * 60 * 1000;
+  state.message = byThreshold ? `Một gợi ý đã đạt từ ${HW_HINT_THRESHOLD}% — giai đoạn gợi ý kết thúc sớm! Mọi người (trừ người ra đề) nộp đáp án của đợt ${state.hwBatch}.` : `Giai đoạn gợi ý của đợt ${state.hwBatch} kết thúc — hệ thống đã công khai thêm gợi ý gần nghĩa nhất từ bảng liên tưởng. Mọi người (trừ người ra đề) nộp đáp án.`;
+}
+function hwEndTurn(room, state) {
+  const setter = hwSetterPid(state);
+  state.hwLastTurn = { setter, word: state.hwSecret || "", correct: (state.hwRevealed || []).filter((r) => r.correct).map((r) => r.token), setterPoints: state.hwTurnSetterPoints || 0, batches: state.hwBatch || 1 };
+  const order = state.hwOrder || []; const nextIdx = (state.hwSetterIdx || 0) + 1;
+  if (nextIdx < order.length) { state.hwSetterIdx = nextIdx; hwStartTurn(room, state); return null; }
+  if ((state.hwVong || 1) >= 2) {
+    state.hwPhase = "matchEnd"; state.finished = true; const scores = state.hwScores || {};
+    const best = Math.max(...state.order.map((t) => scores[t] || 0));
+    const winners = state.order.filter((t) => (scores[t] || 0) === best);
+    state.winnerTokens = winners; state.draw = winners.length > 1; state.hwDeadline = 0;
+    state.message = `Trận Hidden Word kết thúc sau 2 vòng — điểm cao nhất ${best} thuộc về ${winners.map((t) => nameOf(room, t)).join(", ")}${winners.length > 1 ? " (đồng hạng)" : ""}.`;
+    return { finished: true, winnerTokens: winners, winPieces: GAMES.hiddenword.winPieces, message: state.message };
+  }
+  state.hwVong = 2; state.hwOrder = shuffle(state.order); state.hwSetterIdx = 0; state.hwPicks = {};
+  state.hwPhase = "pick"; state.hwDeadline = Date.now() + 180000;
+  state.message = "Vòng 2 bắt đầu — mỗi người chọn một từ KHÁC trong những từ còn lại của phong bì. Điểm đoán đúng và điểm giữ bí mật ở vòng 2 gấp đôi vòng 1.";
+  return null;
+}
+function hwResolveBatch(room, state) {
+  const secret = state.hwSecret || "", setter = hwSetterPid(state), subs = state.hwSubmissions || {};
+  const revealed = []; const correctTokens = [];
+  for (const t of state.order) { if (t === setter) continue; const answers = subs[t];
+    if (!answers || !answers.length) { revealed.push({ token: t, answers: [], correct: false, missed: true }); continue; }
+    const correct = answers.some((a) => hwIsCorrect(secret, a)); if (correct) correctTokens.push(t);
+    revealed.push({ token: t, answers, correct, missed: false }); }
+  state.hwRevealed = revealed;
+  const scores = (state.hwScores = state.hwScores || {}); const vong = state.hwVong || 1, batch = state.hwBatch || 1;
+  if (correctTokens.length) { const pts = hwGuesserPoints(vong); for (const t of correctTokens) scores[t] = (scores[t] || 0) + pts;
+    state.message = `${correctTokens.map((t) => nameOf(room, t)).join(", ")} đoán đúng “${secret}” ở đợt ${batch} (+${pts} điểm mỗi người). Lượt ra đề kết thúc.`; return hwEndTurn(room, state); }
+  const sp = hwSetterPoints(vong, batch); scores[setter] = (scores[setter] || 0) + sp; state.hwTurnSetterPoints = (state.hwTurnSetterPoints || 0) + sp;
+  if (batch >= HW_BATCHES) { state.message = `Không ai đoán đúng sau 3 đợt — ${nameOf(room, setter)} giữ được bí mật “${secret}” và nhận thêm ${sp} điểm ở đợt 3.`; return hwEndTurn(room, state); }
+  state.hwBatch = batch + 1; state.hwBatchHints = []; state.hwSubmissions = {}; state.hwPhase = "hint"; state.hwDeadline = Date.now() + 15 * 60 * 1000;
+  state.message = `Đợt ${batch} chưa ai đúng — ${nameOf(room, setter)} nhận ${sp} điểm giữ bí mật. Sang đợt ${batch + 1}: người ra đề gửi thêm gợi ý (các gợi ý cũ vẫn được giữ).`;
+  return null;
+}
+function hwAutoPickMissing(state) {
+  const picks = (state.hwPicks = state.hwPicks || {}), used = state.hwUsedWords || {}, envelopes = state.hwEnvelopes || {};
+  for (const t of state.order) { if (picks[t]) continue; const remaining = (envelopes[t] || []).filter((w) => !(used[t] || []).includes(w)); const pick = remaining[rand(remaining.length)]; if (pick) { picks[t] = pick; ((state.hwUsedWords = state.hwUsedWords || {})[t] = (state.hwUsedWords || {})[t] || []).push(pick); } }
+}
+function hwAdvanceIfExpired(room, state) {
+  let result = null, guard = 0;
+  while (!state.finished && state.hwDeadline && Date.now() >= state.hwDeadline && guard++ < 4) {
+    if (state.hwPhase === "pick") { hwAutoPickMissing(state); state.message = "Hết giờ chọn từ — hệ thống đã tự chọn một từ trong phong bì cho người chưa chọn."; if (state.order.every((t) => (state.hwPicks || {})[t])) hwStartTurn(room, state); else break; }
+    else if (state.hwPhase === "hint") hwEndHintPhase(state, false);
+    else if (state.hwPhase === "guess") result = hwResolveBatch(room, state) || result;
+    else break;
+  }
+  return result;
+}
+function hwApply(room, state, pid, action) {
+  const expired = hwAdvanceIfExpired(room, state);
+  if (state.finished) return expired || { finished: true, winnerTokens: state.winnerTokens || [], winPieces: GAMES.hiddenword.winPieces, message: state.message };
+  if (action.type === "tick") return { ...NF, message: state.message || "Đã cập nhật đồng hồ." };
+  if (!state.order.includes(pid)) throw new Error("Bạn không ở trong trận này.");
+  const setter = hwSetterPid(state);
+  if (action.type === "hwPick") {
+    if (state.hwPhase !== "pick") throw new Error("Chưa tới giai đoạn chọn từ.");
+    const picks = (state.hwPicks = state.hwPicks || {});
+    if (picks[pid]) throw new Error("Bạn đã khóa từ của vòng này rồi.");
+    const word = hwNorm(action.word || "");
+    const envelope = (state.hwEnvelopes || {})[pid] || [], used = (state.hwUsedWords || {})[pid] || [];
+    if (!envelope.includes(word)) throw new Error("Từ này không nằm trong phong bì của bạn.");
+    if (used.includes(word)) throw new Error("Từ này đã dùng ở vòng trước — hãy chọn một từ khác trong phong bì.");
+    picks[pid] = word; ((state.hwUsedWords = state.hwUsedWords || {})[pid] = (state.hwUsedWords || {})[pid] || []).push(word);
+    if (state.order.every((t) => picks[t])) hwStartTurn(room, state);
+    else state.message = `${nameOf(room, pid)} đã khóa từ bí mật — đang chờ những người còn lại chọn từ…`;
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "hwHint") {
+    if (state.hwPhase !== "hint") throw new Error("Chưa tới giai đoạn gợi ý.");
+    if (pid !== setter) throw new Error("Chỉ người ra đề mới được gửi gợi ý.");
+    const secret = state.hwSecret || ""; const word = hwNorm(action.word || "");
+    if (!HW_VOCAB_SET.has(word)) throw new Error("Từ này chưa có trong từ điển của ứng dụng — gợi ý không được tính, hãy thử một danh từ khác.");
+    if (word === secret) throw new Error("Gợi ý không được trùng chính đáp án.");
+    const batchHints = (state.hwBatchHints = state.hwBatchHints || []);
+    if (batchHints.includes(word)) throw new Error("Gợi ý này đã được dùng trong đợt hiện tại.");
+    const hints = (state.hwHints = state.hwHints || []);
+    const usedThisBatch = hints.filter((h) => h.batch === (state.hwBatch || 1) && !h.auto).length;
+    if (usedThisBatch >= HW_MAX_HINTS) throw new Error("Đã dùng đủ 10 gợi ý của đợt này.");
+    const pct = hwScore(secret, word);
+    hints.push({ word, pct, batch: state.hwBatch || 1 }); batchHints.push(word);
+    if (pct >= HW_HINT_THRESHOLD) hwEndHintPhase(state, true);
+    else if (usedThisBatch + 1 >= HW_MAX_HINTS) hwEndHintPhase(state, false);
+    else state.message = `Gợi ý “${word}” đạt ${pct}% tương đồng (điểm theo bộ chấm của ứng dụng). Đã dùng ${usedThisBatch + 1}/${HW_MAX_HINTS} gợi ý của đợt ${state.hwBatch}.`;
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "hwEndHints") {
+    if (state.hwPhase !== "hint") throw new Error("Chưa tới giai đoạn gợi ý.");
+    if (pid !== setter) throw new Error("Chỉ người ra đề mới kết thúc giai đoạn gợi ý.");
+    if (!(state.hwBatchHints || []).length) throw new Error("Hãy gửi ít nhất 1 gợi ý trước khi kết thúc.");
+    hwEndHintPhase(state, false);
+    return { ...NF, message: state.message };
+  }
+  if (action.type === "hwGuess") {
+    if (state.hwPhase !== "guess") throw new Error("Chưa tới giai đoạn đoán.");
+    if (pid === setter) throw new Error("Người ra đề không nộp đáp án.");
+    const subs = (state.hwSubmissions = state.hwSubmissions || {});
+    if (subs[pid]) throw new Error("Bạn đã nộp đáp án của đợt này rồi — đáp án đã khóa, hãy chờ công bố.");
+    const words = (action.words || []).map((w) => hwNorm(w));
+    if (words.length < 1 || words.length > 2) throw new Error("Hãy nộp 1 đáp án (hoặc 2 nếu dùng quyền thêm đáp án).");
+    for (const w of words) if (!HW_VOCAB_SET.has(w)) throw new Error(`“${w}” chưa có trong từ điển của ứng dụng — đáp án chưa được ghi nhận.`);
+    if (words.length === 2 && words[0] === words[1]) throw new Error("Hai đáp án phải khác nhau.");
+    if (words.length === 2) {
+      const extraUsed = (state.hwExtraUsed = state.hwExtraUsed || {});
+      if (extraUsed[pid]) throw new Error("Bạn đã dùng quyền thêm đáp án cho từ bí mật này rồi (mỗi người một lần cho mỗi từ bí mật).");
+      const pieces = (state.hwPieces = state.hwPieces || {});
+      if ((pieces[pid] || 0) < 1) throw new Error("Bạn không còn Piece để mua đáp án thêm.");
+      pieces[pid] = (pieces[pid] || 0) - 1; ((state.hwSpent = state.hwSpent || {})[pid] = ((state.hwSpent || {})[pid] || 0) + 1); extraUsed[pid] = true;
+    }
+    subs[pid] = words;
+    const guessers = state.order.filter((t) => t !== setter);
+    if (guessers.every((t) => subs[t])) { const done = hwResolveBatch(room, state); return done || { ...NF, message: state.message }; }
+    state.message = `${nameOf(room, pid)} đã nộp đáp án — đang chờ công bố khi mọi người cùng nộp hoặc hết giờ.`;
+    return { ...NF, message: state.message };
+  }
+  throw new Error("Hành động không hợp lệ.");
+}
+
+/* ---------- Che thông tin bí mật theo người xem ---------- */
+function sanitizeState(state, viewerPid, finished) {
+  if (!state || !state.kind) return state || {};
+  const s = clone(state);
+  if (s.kind === "equation") {
+    const secrets = s.eqSecrets || {};
+    if (finished) s.eqReveal = secrets;
+    if (!finished) {
+      s.eqMySecret = secrets[viewerPid]; s.eqMyAuto = !!(s.eqAuto || {})[viewerPid];
+      const pend = s.eqPending || {};
+      s.eqSubmitted = Object.fromEntries((s.order || []).map((t) => [t, !!pend[t]]));
+      s.eqCreated = Object.fromEntries((s.order || []).map((t) => [t, !!secrets[t]]));
+      if (s.guesses) for (const [tok, list] of Object.entries(s.guesses)) if (tok !== viewerPid) s.guesses[tok] = list.map((g) => ({ fb: g.fb, timeout: g.timeout }));
+    }
+    delete s.eqSecrets; delete s.eqAuto; delete s.eqPending;
+  }
+  if (s.kind === "hiddenword") {
+    const order = s.order || [];
+    s.hwMyEnvelope = (s.hwEnvelopes || {})[viewerPid] || [];
+    s.hwMyPick = (s.hwPicks || {})[viewerPid] || null;
+    if (!finished) {
+      const setterPid = (s.hwOrder || [])[s.hwSetterIdx || 0];
+      if (viewerPid === setterPid && s.hwSecret) s.hwMySecret = s.hwSecret;
+      s.hwPicked = Object.fromEntries(order.map((t) => [t, !!(s.hwPicks || {})[t]]));
+      s.hwSubmitted = Object.fromEntries(order.map((t) => [t, !!(s.hwSubmissions || {})[t]]));
+      delete s.hwEnvelopes; delete s.hwPicks; delete s.hwSecret; delete s.hwSubmissions;
+    }
+  }
+  if (s.kind === "hitstay" && s.hsPlayers) {
+    s.deckCount = (s.deck || []).length; delete s.deck;
+    const revealAll = !!s.showdownDone && (finished || s.phase === "roundEnd" || s.phase === "finished");
+    for (const [tok, p] of Object.entries(s.hsPlayers)) {
+      const isMe = tok === viewerPid;
+      p.hand = p.hand.map((card, i) => { const pub = i === p.publicIdx || i >= 3; const show = isMe || pub || (revealAll && !p.folded); return { v: show ? card.v : null, pub }; });
+      delete p.acted;
+    }
+  }
+  if (s.kind === "cubes" && s.stacks) {
+    const cur = s.round || 1;
+    s.stacks = s.stacks.map((st, i) => { const roundNo = i + 1; const mine = (s.answers || {})[String(roundNo)] && s.answers[String(roundNo)][viewerPid]; const resolved = finished || roundNo < cur || !!mine; return resolved ? st : { heights: st.heights, total: -1 }; });
+    if (s.answers && !finished) { const curAnswers = s.answers[String(cur)]; if (curAnswers) for (const tok of Object.keys(curAnswers)) if (tok !== viewerPid) curAnswers[tok] = { value: null, correct: false, points: 0 }; }
+  }
+  return s;
+}
+/* ================= PHÒNG CHƠI — PeerJS / WebRTC ================= */
+const PEER_PREFIX = "khq3pub-";
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // bỏ ký tự dễ nhầm: I, L, O, 0, 1
+const newRoomCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[rand(CODE_ALPHABET.length)]).join("");
+const newPid = () => "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+let myPid = newPid();
+let myName = "";
+let mode = "home"; // home | host | guest | solo
+let peer = null;
+let room = null;        // chỉ chủ phòng (hoặc máy solo) giữ bản đầy đủ
+let conns = {};         // chủ phòng: pid -> DataConnection
+let hostConn = null;    // khách: kết nối tới chủ phòng
+let view = null;        // bản trạng thái đã che của chính người chơi này
+let viewSig = "";
+let joinTimer = null;
+let hostTickTimer = null;
+let selectedGame = null;
+
+const isSolo = () => mode === "solo";
+const amHost = () => mode === "host" || mode === "solo";
+
+function lbArray(lb) { return Object.entries(lb || {}).map(([pid, e]) => ({ pid, ...e })).sort((a, b) => b.pieces - a.pieces || b.wins - a.wins); }
+function buildView(pid) {
+  return {
+    code: room.code, status: room.status, game: room.game, isHost: pid === room.hostPid,
+    players: room.players.map((p) => ({ ...p, isMe: p.pid === pid, isHost: p.pid === room.hostPid })),
+    state: room.state && room.state.kind ? sanitizeState(room.state, pid, room.status === "finished") : {},
+    lb: lbArray(room.lb),
+  };
+}
+function sendTo(pid, msg) { const c = conns[pid]; if (c && c.open) { try { c.send(msg); } catch (e) { /* bỏ qua */ } } }
+function broadcastViews() {
+  if (!room) return;
+  for (const p of room.players) { if (p.pid === myPid) continue; sendTo(p.pid, { t: "view", view: buildView(p.pid) }); }
+  setView(buildView(myPid));
+}
+function setView(v) {
+  view = v;
+  const sig = JSON.stringify(v);
+  if (sig !== viewSig) { viewSig = sig; render(); }
+  updateMyPieces();
+}
+function updateMyPieces() {
+  let mine = 0;
+  if (view && view.lb) { const e = view.lb.find((x) => x.pid === myPid); if (e) mine = e.pieces; }
+  $("#my-pieces").textContent = mine;
+  renderHomeLb();
+}
+function renderHomeLb() {
+  const box = $("#home-lb"); if (!box) return;
+  const entries = view && view.lb && view.lb.length ? view.lb : (room ? lbArray(room.lb) : []);
+  if (!entries.length) { box.innerHTML = `<p class="note">Chưa có trận nào kết thúc trong phiên này.</p>`; return; }
+  box.innerHTML = `<table class="lb-table"><tr><th>Người chơi</th><th>Piece</th><th>Thắng</th><th>Trận</th></tr>` +
+    entries.map((e) => `<tr><td>${esc(e.name)}</td><td><b style="color:var(--gold2)">${e.pieces}</b></td><td>${e.wins}</td><td>${e.matches}</td></tr>`).join("") + `</table>`;
+}
+
+/* ----- Chủ phòng: xử lý hành động + ghi kết quả ----- */
+function hostRecordResult(res) {
+  const state = room.state;
+  if (!state || state.recorded) return;
+  state.recorded = true;
+  const winners = res.winnerTokens || [];
+  for (const pid of state.order || []) {
+    const p = room.players.find((x) => x.pid === pid); if (!p) continue;
+    const e = (room.lb[pid] = room.lb[pid] || { name: p.name, pieces: 0, wins: 0, matches: 0 });
+    e.name = p.name; e.matches += 1;
+    if (winners.includes(pid)) { e.pieces += res.winPieces || 0; e.wins += 1; }
+  }
+  if (state.kind === "hiddenword") { // Piece đã chi mua đáp án thêm bị trừ thật khi trận kết thúc
+    for (const [pid, sp] of Object.entries(state.hwSpent || {})) if (sp > 0 && room.lb[pid]) room.lb[pid].pieces = Math.max(0, room.lb[pid].pieces - sp);
+  }
+  room.status = "finished";
+  if (winners.length && winners.includes(myPid)) sfx.win(); else if (winners.length) sfx.lose();
+}
+function hostHandleAction(pid, action) {
+  if (!room || room.status !== "playing" || !room.state) { sendTo(pid, { t: "error", msg: "Game chưa bắt đầu." }); return; }
+  try {
+    const res = applyGameAction(room, room.state, pid, action);
+    if (res.message) room.state.message = res.message;
+    if (res.finished) hostRecordResult(res);
+    broadcastViews();
+    botDriveSoon();
+  } catch (e) {
+    if (pid === myPid) { toast("⚠️ " + e.message, 4200); sfx.bad(); }
+    else sendTo(pid, { t: "error", msg: e.message });
+  }
+}
+function hostTick() {
+  if (!room || room.status !== "playing" || !room.state || room.state.finished) return;
+  const before = JSON.stringify(room.state);
+  try {
+    const st = room.state;
+    if (st.kind === "wallgo" && st.turnDeadline && Date.now() >= st.turnDeadline) {
+      const res = applyGameAction(room, st, st.order[st.turnIdx || 0], { type: "timeout" });
+      if (res.finished) hostRecordResult(res);
+    } else if (st.kind === "equation" || st.kind === "colorlink" || st.kind === "hiddenword") {
+      const res = applyGameAction(room, st, st.order[0], { type: "tick" });
+      if (res.finished) hostRecordResult(res);
+    } else if (st.kind === "cubes") {
+      const cfg = CB_CONFIGS[(st.round || 1) - 1];
+      if (cfg && Date.now() - (st.roundStartedAt || 0) > (cfg.time + 1) * 1000) {
+        const res = applyGameAction(room, st, st.order[0], { type: "expire" });
+        if (res.finished) hostRecordResult(res);
+      }
+    }
+  } catch (e) { /* tick bỏ qua lỗi */ }
+  if (JSON.stringify(room.state) !== before) { broadcastViews(); botDriveSoon(); }
+}
+
+/* ----- Hành động từ phía người chơi này ----- */
+function act(action) {
+  sfx.click();
+  if (amHost()) { hostHandleAction(myPid, action); return; }
+  if (hostConn && hostConn.open) hostConn.send({ t: "action", action });
+  else toast("⚠️ Mất kết nối tới chủ phòng — không gửi được hành động.", 4200);
+}
+
+/* ----- Tạo phòng ----- */
+function createRoom(solo) {
+  myName = ($("#name-input").value || "").trim();
+  if (!solo && !myName) { showErr("#home-err", "Hãy nhập tên hiển thị trước khi tạo phòng."); return; }
+  if (solo && !myName) myName = "Bạn";
+  showErr("#home-err", "");
+  cleanupNet();
+  mode = solo ? "solo" : "host";
+  const code = solo ? "SOLO" : newRoomCode();
+  room = { code, hostPid: myPid, players: [{ pid: myPid, name: myName, online: true }], game: null, status: "lobby", state: {}, lb: {} };
+  if (solo) room.players.push({ pid: "bot", name: "🤖 Bot", online: true });
+  selectedGame = null;
+  if (solo) { hostTickTimer = setInterval(hostTick, 1000); setView(buildView(myPid)); toast("Đã vào sảnh luyện tập với bot."); return; }
+  if (typeof Peer === "undefined") { showErr("#home-err", "Không tải được thư viện kết nối ngang hàng (PeerJS). Kiểm tra mạng rồi thử lại."); mode = "home"; room = null; return; }
+  let attempts = 0;
+  const openPeer = () => {
+    room.code = attempts ? newRoomCode() : code;
+    peer = new Peer(PEER_PREFIX + room.code);
+    peer.on("open", () => { setView(buildView(myPid)); toast("Đã tạo phòng " + room.code + " — gửi mã này cho bạn bè nhé!"); sfx.good(); });
+    peer.on("connection", (conn) => wireHostConn(conn));
+    peer.on("error", (err) => {
+      if (err.type === "unavailable-id" && ++attempts < 5) { try { peer.destroy(); } catch (e) {} openPeer(); return; }
+      showErr("#home-err", "Lỗi kết nối ngang hàng: " + err.type + ". Hãy thử lại.");
+    });
+  };
+  openPeer();
+  hostTickTimer = setInterval(hostTick, 1000);
+}
+function wireHostConn(conn) {
+  let pid = null;
+  conn.on("data", (data) => {
+    if (!data || typeof data !== "object") return;
+    if (data.t === "hello") {
+      pid = String(data.pid || "");
+      const name = String(data.name || "Người chơi").slice(0, 24);
+      if (!pid) return;
+      const existing = room.players.find((p) => p.pid === pid);
+      if (existing) { existing.online = true; existing.name = name; }
+      else {
+        if (room.status !== "lobby") { conn.send({ t: "error", msg: "Phòng này đang chơi rồi — hãy chờ ván sau hoặc tạo phòng mới." }); setTimeout(() => conn.close(), 300); return; }
+        if (room.players.length >= 6) { conn.send({ t: "error", msg: "Phòng đã đủ 6 người." }); setTimeout(() => conn.close(), 300); return; }
+        room.players.push({ pid, name, online: true });
+        toast("🎉 " + name + " vừa vào phòng!");
+        sfx.good();
+      }
+      conns[pid] = conn;
+      conn.send({ t: "view", view: buildView(pid) });
+      broadcastViews();
+    } else if (data.t === "action" && pid) {
+      hostHandleAction(pid, data.action || {});
+    }
+  });
+  conn.on("close", () => {
+    if (pid) { const p = room && room.players.find((x) => x.pid === pid); if (p) { p.online = false; } delete conns[pid]; if (room) broadcastViews(); }
+  });
+  conn.on("error", () => { /* PeerJS conn error — close sẽ xử lý tiếp */ });
+}
+
+/* ----- Vào phòng ----- */
+function joinRoom() {
+  myName = ($("#name-input").value || "").trim();
+  const code = ($("#join-code").value || "").trim().toUpperCase();
+  if (!myName) { showErr("#home-err", "Hãy nhập tên hiển thị trước khi vào phòng."); return; }
+  if (!/^[A-Z2-9]{6}$/.test(code) || /[01ILO]/.test(code)) { showErr("#home-err", "Mã phòng phải gồm đúng 6 ký tự (chữ + số, không dùng 0/1/I/L/O). Kiểm tra lại mã bạn bè gửi nhé."); return; }
+  if (typeof Peer === "undefined") { showErr("#home-err", "Không tải được thư viện kết nối ngang hàng (PeerJS). Kiểm tra mạng rồi thử lại."); return; }
+  showErr("#home-err", "");
+  cleanupNet();
+  mode = "guest";
+  toast("Đang kết nối tới phòng " + code + "…");
+  peer = new Peer();
+  peer.on("open", () => {
+    hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    wireGuestConn(code);
+  });
+  peer.on("error", (err) => {
+    if (err.type === "peer-unavailable") { clearTimeout(joinTimer); showErr("#home-err", "Không tìm thấy phòng " + code + " — mã sai, hoặc chủ phòng đã đóng tab/tạo phòng khác. Kiểm tra lại mã rồi thử lại."); mode = "home"; }
+    else showErr("#home-err", "Lỗi kết nối: " + err.type + ". Hãy thử lại.");
+  });
+}
+function wireGuestConn(code) {
+  clearTimeout(joinTimer);
+  joinTimer = setTimeout(() => {
+    if (!view) { showErr("#home-err", "Không kết nối được tới chủ phòng " + code + " sau 15 giây — phòng không tồn tại hoặc chủ phòng đang ngoại tuyến. Kiểm tra lại mã phòng."); }
+  }, 15000);
+  hostConn.on("open", () => { hostConn.send({ t: "hello", pid: myPid, name: myName }); });
+  hostConn.on("data", (data) => {
+    if (!data || typeof data !== "object") return;
+    if (data.t === "view") { clearTimeout(joinTimer); showErr("#home-err", ""); setView(data.view); }
+    else if (data.t === "error") { toast("⚠️ " + data.msg, 4500); sfx.bad(); if (!view) showErr("#home-err", data.msg); }
+  });
+  hostConn.on("close", () => {
+    if (mode === "guest") { toast("⚠️ Chủ phòng đã đóng tab hoặc mất kết nối — ván đấu kết thúc. Hãy quay về trang chủ và tạo phòng mới.", 6000); sfx.bad(); }
+  });
+  hostConn.on("error", () => { showErr("#home-err", "Kết nối tới chủ phòng bị lỗi. Hãy thử vào lại."); });
+}
+function cleanupNet() {
+  clearTimeout(joinTimer);
+  if (hostTickTimer) { clearInterval(hostTickTimer); hostTickTimer = null; }
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  conns = {}; hostConn = null; room = null; view = null; viewSig = "";
+}
+function leaveRoom() {
+  const wasHost = amHost();
+  cleanupNet();
+  mode = "home";
+  render();
+  toast(wasHost ? "Đã đóng phòng." : "Đã rời phòng.");
+}
+
+/* ----- Điều khiển sảnh (chỉ chủ phòng) ----- */
+function hostSelectGame(game) {
+  if (!amHost() || !room || room.status !== "lobby") return;
+  room.game = game; selectedGame = game; sfx.click();
+  broadcastViews();
+}
+function hostStartGame() {
+  if (!amHost() || !room) return;
+  if (!room.game) { toast("Hãy chọn một game trước."); return; }
+  const meta = GAMES[room.game]; const n = room.players.length;
+  if (n < meta.min) { toast(`Game này cần ít nhất ${meta.min} người chơi (phòng đang có ${n}).`); return; }
+  if (n > meta.max) { toast(`Game này tối đa ${meta.max} người chơi (phòng đang có ${n}).`); return; }
+  room.state = initGameState(room.game, room.players.map((p) => p.pid), room);
+  room.status = "playing";
+  sfx.good();
+  broadcastViews();
+  botDriveSoon();
+}
+function hostBackToLobby() {
+  if (!amHost() || !room) return;
+  room.state = {}; room.status = "lobby";
+  broadcastViews();
+}
+
+/* ----- Nút ở trang chủ / sảnh ----- */
+$("#create-btn").onclick = () => createRoom(false);
+$("#solo-btn").onclick = () => createRoom(true);
+$("#join-btn").onclick = joinRoom;
+$("#join-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom(); });
+$("#leave-btn").onclick = leaveRoom;
+$("#start-btn").onclick = hostStartGame;
+$("#copy-code-btn").onclick = async () => {
+  const code = view ? view.code : "";
+  try { await navigator.clipboard.writeText(code); toast("Đã sao chép mã phòng " + code); }
+  catch (e) { toast("Mã phòng: " + code); }
+};
+$("#game-back-btn").onclick = () => { if (amHost()) hostBackToLobby(); else toast("Chỉ chủ phòng mới đưa phòng về sảnh được."); };
+$("#game-help-btn").onclick = () => { if (view && view.game) openRules(view.game); };
+
+/* ================= HIỂN THỊ CHUNG ================= */
+function showSection(id) {
+  for (const s of ["#view-home", "#view-lobby", "#view-game"]) $(s).classList.toggle("hidden", s !== id);
+}
+function fmtClock(ms) { if (!ms || ms < 0) return ""; const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function render() {
+  if (!view) { showSection("#view-home"); renderHomeLb(); return; }
+  if (view.status === "lobby") { showSection("#view-lobby"); renderLobby(); return; }
+  showSection("#view-game");
+  renderGame();
+}
+function renderLobby() {
+  $("#lobby-code").textContent = view.code === "SOLO" ? "LUYỆN TẬP" : view.code;
+  $("#copy-code-btn").style.display = view.code === "SOLO" ? "none" : "";
+  $("#lobby-players").innerHTML = view.players.map((p) => `
+    <div class="player-row"><span class="dot ${p.online ? "" : "off"}"></span><span class="nm">${esc(p.name)}${p.isMe ? " (bạn)" : ""}</span>
+    ${p.isHost ? `<span class="tag">Chủ phòng</span>` : ""}<span class="tag grey">${p.online ? "Đang online" : "Mất kết nối"}</span></div>`).join("");
+  const n = view.players.length;
+  $("#lobby-status").textContent = view.isHost ? `Phòng có ${n} người. Chọn game phù hợp số người rồi bấm Bắt đầu.` : `Phòng có ${n} người. Chờ chủ phòng chọn game và bắt đầu…`;
+  $("#lobby-pick-note").textContent = view.isHost ? "Bạn là chủ phòng — chọn một game rồi bấm Bắt đầu khi đủ người." : "Chủ phòng sẽ chọn game và bấm bắt đầu.";
+  $("#lobby-games").innerHTML = GAME_ORDER.map((id) => {
+    const g = GAMES[id]; const ok = n >= g.min && n <= g.max; const sel = view.game === id;
+    return `<button class="card game-card ${sel ? "sel" : ""}" data-game="${id}" ${view.isHost ? "" : "disabled"}>
+      <div class="chip gold" style="align-self:flex-start">${g.min === g.max ? g.min + " người" : g.min + "–" + g.max + " người"} · Thắng +${g.winPieces} Piece</div>
+      <h3 style="margin-top:8px">${g.name}</h3><p>${g.desc}</p>
+      ${ok ? "" : `<p style="color:var(--red);margin-top:6px">Chưa phù hợp số người hiện tại (${n}).</p>`}
+    </button>`;
+  }).join("");
+  $$("#lobby-games [data-game]").forEach((b) => { b.onclick = () => hostSelectGame(b.dataset.game); });
+  const startBtn = $("#start-btn");
+  startBtn.style.display = view.isHost ? "" : "none";
+  const meta = view.game ? GAMES[view.game] : null;
+  startBtn.disabled = !view.game || !meta || n < meta.min || n > meta.max;
+}
+/* ================= MÀN HÌNH GAME ================= */
+let ui = { wgKind: "circle", wgSel: null, eqBuf: [], eqKey: "", clSelSym: null, clPending: [], clProofSym: null, clLocalPaths: {}, hsRaise: "", cbVal: "", hwWord: "", hwGuess: "", hwGuess2: "", hwUseExtra: false };
+const PCOLORS = ["#d8b45a", "#7cc4ff", "#ff8a7a", "#9be07a", "#d39bf0", "#ffb86b"];
+const pName = (pid) => { const p = view.players.find((x) => x.pid === pid); return p ? p.name : "Người chơi"; };
+const myIdx = () => (view.state.order || []).indexOf(myPid);
+
+function renderGame() {
+  const st = view.state || {}; const meta = GAMES[view.game];
+  $("#game-title").textContent = meta ? meta.name : "Game";
+  $("#game-status").textContent = st.message || "";
+  // HUD: điểm theo từng game
+  let hud = "";
+  const order = st.order || view.players.map((p) => p.pid);
+  const scoreOf = (pid, i) => {
+    if (st.kind === "wallgo") return ` · ${st.scores ? st.scores[i] : 0} ô`;
+    if (st.kind === "hitstay" && st.hsPlayers) return ` · ${st.hsPlayers[pid] ? st.hsPlayers[pid].chips : 0} chip`;
+    if (st.kind === "colorlink") return ` · ${st.clScores ? st.clScores[i] : 0} điểm`;
+    if (st.kind === "cubes") return ` · ${st.cbScores ? (st.cbScores[pid] || 0) : 0} điểm`;
+    if (st.kind === "hiddenword") return ` · ${st.hwScores ? (st.hwScores[pid] || 0) : 0} điểm`;
+    return "";
+  };
+  hud = order.map((pid, i) => `<span class="stat ${pid === myPid ? "me" : ""}">${view.game === "wallgo" || view.game === "colorlink" ? `<b style="color:${PCOLORS[i]}">${"ABCDEF"[i]}</b> ` : ""}<b>${esc(pName(pid))}</b>${scoreOf(pid, i)}${pid === myPid ? " · bạn" : ""}</span>`).join("");
+  if (st.kind === "hitstay") hud += `<span class="stat">Pot: <b class="gold">${st.pot || 0}</b></span><span class="stat">Giới hạn: <b>🎲 ${st.limit || "?"}</b></span><span class="stat">Ván: <b>${st.round || 1}</b></span>`;
+  if (st.kind === "cubes") hud += `<span class="stat">Câu: <b>${st.round || 1}/5</b></span><span class="stat">Còn: <b data-countdown data-ts="${(st.roundStartedAt || 0) + (CB_CONFIGS[(st.round || 1) - 1] || { time: 0 }).time * 1000}">--</b></span>`;
+  if (st.kind === "equation" && st.eqDeadline) hud += `<span class="stat">Hạn: <b data-countdown data-ts="${st.eqDeadline}">--</b></span>`;
+  if (st.kind === "wallgo" && st.turnDeadline) hud += `<span class="stat">Lượt: <b data-countdown data-ts="${st.turnDeadline}">--</b></span>`;
+  if (st.kind === "colorlink" && st.clDeadline) hud += `<span class="stat">Hạn: <b data-countdown data-ts="${st.clDeadline}">--</b></span>`;
+  if (st.kind === "hiddenword" && st.hwDeadline) hud += `<span class="stat">Hạn: <b data-countdown data-ts="${st.hwDeadline}">--</b></span>`;
+  $("#game-hud").innerHTML = hud;
+  const body = $("#game-body");
+  if (st.kind === "wallgo") body.innerHTML = renderWallGo(st);
+  else if (st.kind === "equation") body.innerHTML = renderEquation(st);
+  else if (st.kind === "colorlink") body.innerHTML = renderColorLink(st);
+  else if (st.kind === "hitstay") body.innerHTML = renderHitStay(st);
+  else if (st.kind === "cubes") body.innerHTML = renderCubes(st);
+  else if (st.kind === "hiddenword") body.innerHTML = renderHiddenWord(st);
+  else body.innerHTML = `<p class="note" style="text-align:center">Đang chờ chủ phòng bắt đầu…</p>`;
+  bindGameEvents(st);
+  // actions dưới cùng
+  const acts = [];
+  if (view.status === "finished") {
+    acts.push(`<div class="warn" style="width:100%;text-align:center">🏁 ${esc(st.message || "Trận đã kết thúc.")}</div>`);
+    if (view.isHost) acts.push(`<button class="btn" data-act="rematch">↻ Chơi lại game này</button><button class="btn ghost" data-act="lobby">Về sảnh chờ</button>`);
+    else acts.push(`<p class="note">Chờ chủ phòng chọn chơi lại hoặc về sảnh…</p>`);
+  }
+  $("#game-actions").innerHTML = acts.join("");
+  $$("#game-actions [data-act]").forEach((b) => { b.onclick = () => { if (b.dataset.act === "rematch") { room.state = initGameState(room.game, room.players.map((p) => p.pid), room); room.status = "playing"; ui = { ...ui, wgSel: null, eqBuf: [], clPending: [], clLocalPaths: {} }; broadcastViews(); botDriveSoon(); } else hostBackToLobby(); }; });
+  const log = st.log || st.clLog;
+  const logBox = $("#game-log");
+  if (log && log.length) { logBox.classList.remove("hidden"); logBox.innerHTML = log.map((l) => `<div>${esc(l)}</div>`).join(""); logBox.scrollTop = logBox.scrollHeight; }
+  else logBox.classList.add("hidden");
+}
+/* Đồng hồ đếm ngược — chỉ cập nhật text, không render lại trang */
+setInterval(() => {
+  $$("[data-countdown]").forEach((el) => { const ts = Number(el.dataset.ts || 0); const left = ts - Date.now(); el.textContent = left > 0 ? fmtClock(left) : "0:00"; });
+}, 500);
+
+function bindGameEvents(st) {
+  if (st.kind === "wallgo") bindWallGo(st);
+  else if (st.kind === "equation") bindEquation(st);
+  else if (st.kind === "colorlink") bindColorLink(st);
+  else if (st.kind === "hitstay") bindHitStay(st);
+  else if (st.kind === "cubes") bindCubes(st);
+  else if (st.kind === "hiddenword") bindHiddenWord(st);
+}
+
+/* ---------- WALL GO render ---------- */
+function renderWallGo(st) {
+  const walls = new Set(st.walls || []); const pieces = st.pieces || [];
+  const idx = myIdx(); const myTurn = (st.order || [])[st.turnIdx || 0] === myPid && !st.finished;
+  const terr = wgTerritory(walls, pieces, (st.order || []).length);
+  const cellOwner = {};
+  for (const reg of wgRegions(walls, pieces)) if (reg.owners.length === 1) for (const [r, c] of reg.cells) cellOwner[`${r},${c}`] = reg.owners[0];
+  const CELL = 50, OFF = 26, SZ = WG_N * CELL + OFF * 2;
+  let svg = `<svg viewBox="0 0 ${SZ} ${SZ}" role="img" aria-label="Bàn Wall Go 7x7">`;
+  for (let r = 0; r < WG_N; r++) for (let c = 0; c < WG_N; c++) {
+    const o = cellOwner[`${r},${c}`];
+    svg += `<rect x="${OFF + c * CELL}" y="${OFF + r * CELL}" width="${CELL}" height="${CELL}" fill="${o !== undefined ? PCOLORS[o] + "2e" : "#10101c"}" stroke="#2a2a3f" stroke-width="1"/>`;
+    svg += `<text x="${OFF + c * CELL + 4}" y="${OFF + r * CELL + 12}" font-size="8" fill="#5b5b70">${wgCellName(r, c)}</text>`;
+  }
+  // ô đích khả thi khi đã chọn quân
+  let dests = [];
+  if (ui.wgSel) dests = ui.wgSel.paths.map((p) => p.cells[p.cells.length - 1].join(","));
+  for (const d of dests) { const [r, c] = d.split(",").map(Number); svg += `<rect class="wg-dest" data-r="${r}" data-c="${c}" x="${OFF + c * CELL + 3}" y="${OFF + r * CELL + 3}" width="${CELL - 6}" height="${CELL - 6}" rx="8" fill="rgba(240,212,138,.30)" stroke="#f0d48a" stroke-width="2" style="cursor:pointer"/>`; }
+  // tường đã dựng
+  for (const w of walls) { const { horiz, r, c } = wgParseWall(w);
+    if (horiz) svg += `<line x1="${OFF + c * CELL - 2}" y1="${OFF + r * CELL}" x2="${OFF + (c + 1) * CELL + 2}" y2="${OFF + r * CELL}" stroke="#d8b45a" stroke-width="6" stroke-linecap="round"/>`;
+    else svg += `<line x1="${OFF + c * CELL}" y1="${OFF + r * CELL - 2}" x2="${OFF + c * CELL}" y2="${OFF + (r + 1) * CELL + 2}" stroke="#d8b45a" stroke-width="6" stroke-linecap="round"/>`; }
+  // cạnh tường có thể dựng (phase wall)
+  if (myTurn && st.phase === "wall") {
+    const moved = pieces[st.movedPiece ?? -1];
+    if (moved) for (const w of wgWallOptions(walls, moved.pos)) { const { horiz, r, c } = wgParseWall(w);
+      if (horiz) svg += `<line class="wg-wallopt" data-wall="${w}" x1="${OFF + c * CELL}" y1="${OFF + r * CELL}" x2="${OFF + (c + 1) * CELL}" y2="${OFF + r * CELL}" stroke="#3fbf72" stroke-width="12" opacity="0.45" style="cursor:pointer"/>`;
+      else svg += `<line class="wg-wallopt" data-wall="${w}" x1="${OFF + c * CELL}" y1="${OFF + r * CELL}" x2="${OFF + c * CELL}" y2="${OFF + (r + 1) * CELL}" stroke="#3fbf72" stroke-width="12" opacity="0.45" style="cursor:pointer"/>`; }
+  }
+  // quân
+  pieces.forEach((p, i) => {
+    const [r, c] = p.pos; const x = OFF + c * CELL + CELL / 2, y = OFF + r * CELL + CELL / 2; const col = PCOLORS[p.owner];
+    const sel = ui.wgSel && ui.wgSel.pieceIdx === i;
+    if (p.kind === "circle") svg += `<circle class="wg-piece" data-i="${i}" cx="${x}" cy="${y}" r="16" fill="${col}" stroke="${sel ? "#fff" : "#07070c"}" stroke-width="${sel ? 3 : 2}" style="cursor:pointer"/>`;
+    else svg += `<rect class="wg-piece" data-i="${i}" x="${x - 15}" y="${y - 15}" width="30" height="30" rx="6" fill="${col}" stroke="${sel ? "#fff" : "#07070c"}" stroke-width="${sel ? 3 : 2}" style="cursor:pointer"/>`;
+    svg += `<text x="${x}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="#14100a" pointer-events="none">${"ABC"[p.owner]}</text>`;
+  });
+  svg += `</svg>`;
+  let extra = "";
+  if (st.phase === "place" && myTurn && (st.order || []).length === 3) {
+    const rem = wgRemainingKinds(pieces, idx, 3);
+    extra = `<div class="controls-row"><span class="note">Loại quân sẽ đặt:</span>${rem.map((k) => `<button class="btn small ${ui.wgKind === k ? "" : "dark"}" data-wgkind="${k}">${k === "circle" ? "● Tròn" : "■ Vuông"}</button>`).join("")}</div>`;
+  }
+  if (st.phase === "move" && myTurn) extra = `<p class="note" style="text-align:center">Chạm vào một quân của bạn, rồi chạm ô đích được tô sáng. Quân tròn: 1 bước thẳng hoặc 2 bước rẽ 90°. Quân vuông: 1–2 bước thẳng một hướng.${(st.breaks || [])[idx] ? ` Bạn còn ${(st.breaks)[idx]} lượt phá tường.` : ""}</p>`;
+  if (st.phase === "wall" && myTurn) extra = `<div class="controls-row"><span class="note">Chạm vào một cạnh xanh quanh ô đích để dựng tường.</span><button class="btn small danger" data-wgcancel="1">Hủy nước đi</button></div>`;
+  if (st.phase === "place" && myTurn) extra += `<p class="note" style="text-align:center">Chạm một ô trống để đặt quân.</p>`;
+  return `<div class="wg-wrap">${svg}</div>${extra}
+    <div class="hud" style="margin-top:10px">${(st.order || []).map((pid, i) => `<span class="stat"><b style="color:${PCOLORS[i]}">${"ABC"[i]}</b> ${esc(pName(pid))}: <b>${terr.totals[i]}</b> ô · vùng lớn nhất ${terr.largest[i]}</span>`).join("")}<span class="stat">Trung lập: <b>${terr.neutral}</b> ô</span></div>`;
+}
+function bindWallGo(st) {
+  const idx = myIdx(); const myTurn = (st.order || [])[st.turnIdx || 0] === myPid && !st.finished;
+  $$("[data-wgkind]").forEach((b) => { b.onclick = () => { ui.wgKind = b.dataset.wgkind; renderGame(); }; });
+  const cancel = $("[data-wgcancel]"); if (cancel) cancel.onclick = () => { ui.wgSel = null; act({ type: "cancel" }); };
+  $$(".wg-wallopt").forEach((el) => { el.onclick = () => { ui.wgSel = null; act({ type: "wall", wall: el.dataset.wall }); }; });
+  $$(".wg-dest").forEach((el) => { el.onclick = () => {
+    if (!ui.wgSel) return;
+    const path = ui.wgSel.paths.find((p) => p.cells[p.cells.length - 1][0] === Number(el.dataset.r) && p.cells[p.cells.length - 1][1] === Number(el.dataset.c));
+    if (path) { const pi = ui.wgSel.pieceIdx; ui.wgSel = null; act({ type: "move", piece: pi, path: path.cells }); }
+  }; });
+  $$(".wg-piece").forEach((el) => { el.onclick = () => {
+    if (!myTurn) return;
+    const i = Number(el.dataset.i); const pieces = st.pieces || [];
+    if (st.phase === "move") {
+      const p = pieces[i]; if (!p || p.owner !== idx) { toast("Hãy chọn quân của bạn."); return; }
+      const paths = wgPathsFor(new Set(st.walls || []), p, pieces, (st.breaks || [])[idx] || 0);
+      // chỉ giữ đường đi mà sau đó còn cạnh dựng tường
+      const walls = new Set(st.walls || []);
+      const usable = paths.filter((pa) => { const w2 = new Set(walls); if (pa.breakWall) w2.delete(pa.breakWall); return wgWallOptions(w2, pa.cells[pa.cells.length - 1]).length > 0; });
+      if (!usable.length) { toast("Quân này không có nước đi hoàn chỉnh hợp lệ."); return; }
+      ui.wgSel = { pieceIdx: i, paths: usable }; sfx.click(); renderGame();
+    }
+  }; });
+  if (st.phase === "place" && myTurn) {
+    $$(".wg-wrap svg rect[data-r]").forEach(() => {});
+    // click ô trống: dùng listener trên svg theo tọa độ
+    const svg = $(".wg-wrap svg");
+    if (svg) svg.addEventListener("click", (e) => {
+      const pt = svg.getBoundingClientRect(); const CELL = 50, OFF = 26, SZ = WG_N * CELL + OFF * 2;
+      const x = (e.clientX - pt.left) / pt.width * SZ - OFF, y = (e.clientY - pt.top) / pt.height * SZ - OFF;
+      const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
+      if (r < 0 || c < 0 || r > 6 || c > 6) return;
+      if ((st.pieces || []).some((p) => p.pos[0] === r && p.pos[1] === c)) return;
+      act({ type: "place", r, c, kind: (st.order || []).length === 3 ? ui.wgKind : "square" });
+    });
+  }
+}
+
+/* ---------- EQUATION render ---------- */
+function eqTiles(syms, fb) {
+  return `<div class="eq-slots">${Array.from({ length: 9 }, (_, i) => `<div class="eq-tile ${fb ? fb[i] : (syms && syms[i] ? "filled" : "")}">${syms && syms[i] ? esc(eqDisp(syms[i])) : ""}</div>`).join("")}</div>`;
+}
+function eqKeypadHtml() {
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "+", "-", "*", "/", "=", "^"];
+  return `<div class="keypad">${keys.map((k) => `<button data-eqkey="${k}" class="${/[0-9]/.test(k) ? "" : "op"}">${esc(eqDisp(k))}</button>`).join("")}
+    <button data-eqkey="del" class="op">⌫</button><button data-eqkey="clr" class="op">Xóa hết</button></div>`;
+}
+function renderEquation(st) {
+  const key = `${st.eqPhase}|${st.eqRound}|${st.eqVan}`;
+  if (ui.eqKey !== key) { ui.eqKey = key; ui.eqBuf = []; }
+  const mine = st.guesses ? (st.guesses[myPid] || []) : [];
+  const oppPid = (st.order || []).find((t) => t !== myPid);
+  const opp = st.guesses && oppPid ? (st.guesses[oppPid] || []) : [];
+  let html = "";
+  if (st.eqPhase === "create") {
+    if ((st.eqCreated || {})[myPid]) {
+      html += `<div class="center-col"><p class="note">✅ Bạn đã khóa đề. Đề của bạn (chỉ bạn thấy):</p>${eqTiles(st.eqMySecret || [])}<p class="note">Đang chờ đối thủ khóa đề…</p></div>`;
+    } else {
+      html += `<div class="center-col"><p class="note">Tạo phương trình bí mật <b style="color:var(--gold2)">đúng</b> gồm đúng 9 ô cho đối thủ đoán (các vế quanh dấu = phải bằng nhau, không chia cho 0, số không có 0 ở đầu).</p>${eqTiles(ui.eqBuf)}${eqKeypadHtml()}
+      <div class="controls-row"><button class="btn" data-eqsubmit="secret" ${ui.eqBuf.length === 9 ? "" : "disabled"}>🔒 Khóa đề</button><button class="btn dark" data-eqrandom="1">🎲 Đề ngẫu nhiên hợp lệ</button></div>
+      <p class="note" id="eq-local-msg"></p></div>`;
+    }
+  } else if (st.eqPhase === "guess" || st.eqPhase === "done") {
+    html += `<div class="center-col"><p class="note">Đề của bạn (đối thủ đang đoán):</p>${eqTiles(st.eqMySecret || [])}</div>`;
+    html += `<div class="center-col" style="margin-top:14px"><h3 style="font-size:1rem">Lượt đoán ${st.eqRound || 1} — bạn đoán đề của đối thủ</h3>`;
+    if (mine.length) { html += `<div class="eq-history">${mine.map((g) => g.timeout ? `<div class="row"><span class="note">Hết giờ — không có đoán</span></div>` : `<div class="row">${g.syms.map((s, i) => `<div class="eq-tile ${g.fb[i]}">${esc(eqDisp(s))}</div>`).join("")}</div>`).join("")}</div>`; }
+    if (st.eqPhase === "guess") {
+      if ((st.eqSubmitted || {})[myPid]) html += `<p class="note" style="margin-top:10px">Đã gửi đoán của lượt này — chờ đối thủ gửi để công bố màu…</p>`;
+      else html += `${eqTiles(ui.eqBuf)}${eqKeypadHtml()}<div class="controls-row"><button class="btn" data-eqsubmit="guess" ${ui.eqBuf.length === 9 ? "" : "disabled"}>Gửi đoán</button></div><p class="note" id="eq-local-msg"></p>`;
+    }
+    html += `</div>`;
+    if (opp.length) {
+      html += `<div class="center-col" style="margin-top:14px"><h3 style="font-size:1rem">Đối thủ đoán đề của bạn (chỉ thấy màu)</h3><div class="eq-history">${opp.map((g) => g.timeout ? `<div class="row"><span class="note">Hết giờ</span></div>` : `<div class="row">${(g.fb || []).map((f) => `<div class="eq-tile ${f}">•</div>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (st.eqPhase === "done" && st.eqReveal) {
+      html += `<div class="center-col" style="margin-top:14px"><h3 style="font-size:1rem">Công khai hai đề để đối chiếu</h3>${(st.order || []).map((pid) => `<p class="note">${esc(pName(pid))}:</p>${eqTiles(st.eqReveal[pid] || [])}`).join("")}</div>`;
+    }
+  }
+  return html;
+}
+function bindEquation(st) {
+  $$("[data-eqkey]").forEach((b) => { b.onclick = () => {
+    const k = b.dataset.eqkey;
+    if (k === "del") ui.eqBuf = ui.eqBuf.slice(0, -1);
+    else if (k === "clr") ui.eqBuf = [];
+    else if (ui.eqBuf.length < 9) ui.eqBuf = [...ui.eqBuf, k];
+    sfx.click(); renderGame();
+  }; });
+  const rnd = $("[data-eqrandom]"); if (rnd) rnd.onclick = () => { ui.eqBuf = eqGenSecret(); renderGame(); };
+  const sub = $("[data-eqsubmit]");
+  if (sub) sub.onclick = () => {
+    if (sub.dataset.eqsubmit === "secret") {
+      const chk = eqValidateSecret(ui.eqBuf);
+      if (!chk.ok) { const m = $("#eq-local-msg"); if (m) m.textContent = "⚠️ " + chk.error; sfx.bad(); return; }
+      act({ type: "eqSecret", syms: [...ui.eqBuf] });
+    } else {
+      const chk = eqValidateGuess(ui.eqBuf);
+      if (!chk.ok) { const m = $("#eq-local-msg"); if (m) m.textContent = "⚠️ " + chk.error; sfx.bad(); return; }
+      act({ type: "eqGuess", syms: [...ui.eqBuf] });
+    }
+    ui.eqBuf = [];
+  };
+}
+/* ---------- COLOR LINK render ---------- */
+function renderColorLink(st) {
+  const def = CL_BOARD_DEFS[st.clBoardIdx || 0]; const blocked = clBlockedSet(def);
+  const pieces = { ...(st.clPieces || {}), ...(st.clProofPieces || {}) };
+  const idx = myIdx(); const myTurn = st.clTurnIdx === idx && st.clPhase === "place" && !st.finished;
+  const need = (st.clTurnCount || 0) === 0 ? 1 : 2;
+  const pathCells = {}; // key -> sym (đường chứng minh)
+  for (const [sym, path] of Object.entries(st.clPaths || {})) for (const [r, c] of path) pathCells[clKey(r, c)] = sym;
+  const localPaths = ui.clLocalPaths || {};
+  for (const [sym, path] of Object.entries(localPaths)) for (const [r, c] of path) pathCells[clKey(r, c)] = sym;
+  let cells = "";
+  for (let r = 0; r < def.rows; r++) for (let c = 0; c < def.cols; c++) {
+    const k = clKey(r, c);
+    if (blocked.has(k)) { cells += `<div class="cl-cell blocked"></div>`; continue; }
+    const sym = pieces[k]; const pending = ui.clPending.find((p) => p.r === r && p.c === c);
+    const pathSym = pathCells[k];
+    const col = sym ? CL_COLOR_MAP[sym] : (pending ? CL_COLOR_MAP[pending.sym] : (pathSym ? CL_COLOR_MAP[pathSym] : null));
+    const isProofAdded = (st.clProofPieces || {})[k];
+    cells += `<button class="cl-cell ${pathSym ? "path" : ""}" data-clcell="${r},${c}" style="${col ? `background:${col[0]};color:${col[1]};${pathSym && !sym && !pending ? "opacity:.45;" : ""}${isProofAdded ? "border:2px dashed #fff;" : ""}` : ""}">${sym || (pending ? pending.sym : "")}</button>`;
+  }
+  let html = `<p class="note" style="text-align:center">Bàn “${esc(def.name)}” · Ván ${st.clRound || 1}/5 · Tỷ số <b style="color:var(--gold2)">${(st.clScores || [0, 0]).join(" – ")}</b> · Thắng 3 điểm trước, hoặc cao điểm hơn sau 5 ván</p>
+  <div class="cl-board" style="grid-template-columns:repeat(${def.cols},1fr)">${cells}</div>`;
+  if (st.clPhase === "place") {
+    const stock = clStockLeft(st.clPieces || {});
+    html += `<div class="cl-stock" style="margin-top:14px">${CL_SYMS.map((s) => { const col = CL_COLOR_MAP[s]; const left = stock[s] || 0; return `<button class="cl-sym ${ui.clSelSym === s ? "sel" : ""}" data-clsym="${s}" style="background:${col[0]};color:${col[1]}" ${left <= 0 || !myTurn ? "disabled" : ""}>${s}<span class="left">×${left}</span></button>`; }).join("")}</div>`;
+    if (myTurn) {
+      html += `<p class="note" style="text-align:center;margin-top:10px">Lượt của bạn: chọn màu rồi chạm ô trống — cần đặt <b style="color:var(--gold2)">${need} quân</b>${need === 2 ? " khác màu" : ""} (đang chọn ${ui.clPending.length}/${need}).</p>
+      <div class="controls-row"><button class="btn" data-clplace="1" ${ui.clPending.length === need ? "" : "disabled"}>Đặt quân</button><button class="btn dark" data-clclear="1">Xóa chọn</button>
+      ${st.clLastPlacer !== null && st.clLastPlacer !== undefined && st.clLastPlacer !== idx ? `<button class="btn danger" data-clchallenge="1">🚩 Tuyên bố “Không thể nối”</button>` : ""}</div>`;
+    } else html += `<p class="note" style="text-align:center;margin-top:10px">Đang chờ ${esc(pName(st.order[st.clTurnIdx || 0]))} đặt quân…</p>`;
+  }
+  if (st.clPhase === "choose") {
+    if (st.clChooser === idx) html += `<div class="controls-row" style="margin-top:14px"><span class="note">Bạn thua ván trước — chọn thứ tự đi của ván này:</span><button class="btn" data-clchoose="1">Đi trước</button><button class="btn dark" data-clchoose="0">Đi sau</button></div>`;
+    else html += `<p class="note" style="text-align:center;margin-top:12px">${esc(pName(st.order[st.clChooser || 0]))} đang chọn thứ tự đi…</p>`;
+  }
+  if (st.clPhase === "prove") {
+    const prover = st.clProver, challenger = st.clChallenger;
+    html += `<p class="note" style="text-align:center;margin-top:12px">🚩 ${esc(pName(st.order[challenger || 0]))} tuyên bố “Không thể nối”. <b style="color:var(--gold2)">${esc(pName(st.order[prover || 0]))}</b> phải nối hợp lệ TẤT CẢ các cặp (mỗi đường ≥ ${CL_MIN_PATH} ô, không chung ô, không đi qua quân lạ).</p>`;
+    const bySym = clPairCells(pieces);
+    const odd = Object.keys(bySym).filter((s) => bySym[s].length === 1);
+    if (prover === idx) {
+      if (odd.length) html += `<p class="note" style="text-align:center">Màu đang lẻ: ${odd.join(", ")} — chọn màu rồi chạm ô trống để bổ sung quân thứ hai:</p>
+      <div class="cl-stock">${odd.map((s) => { const col = CL_COLOR_MAP[s]; return `<button class="cl-sym ${ui.clSelSym === s ? "sel" : ""}" data-clsym="${s}" style="background:${col[0]};color:${col[1]}">${s}</button>`; }).join("")}</div>`;
+      html += `<p class="note" style="text-align:center;margin-top:10px">Vẽ đường: chọn một màu có đủ cặp, rồi chạm lần lượt các ô của đường đi (chạm lại ô cuối để xóa bước). Quân bổ sung có viền đứt nét — chạm vào để gỡ.</p>
+      <div class="cl-stock">${Object.keys(bySym).filter((s) => bySym[s].length === 2).map((s) => { const col = CL_COLOR_MAP[s]; const done = (localPaths[s] || []).length; return `<button class="cl-sym ${ui.clProofSym === s ? "sel" : ""}" data-clproofsym="${s}" style="background:${col[0]};color:${col[1]}">${s}<span class="left">${done} ô</span></button>`; }).join("")}</div>
+      <div class="controls-row" style="margin-top:12px"><button class="btn dark" data-clclearpath="1">Xóa đường màu đang chọn</button><button class="btn" data-clsubmitproof="1">Nộp chứng minh</button><button class="btn danger" data-clconcede="1">Chấp nhận thua</button></div>`;
+    } else html += `<p class="note" style="text-align:center">Đang chờ người chứng minh vẽ đường…</p>`;
+  }
+  if (st.clPhase === "roundEnd") {
+    html += `<div class="controls-row" style="margin-top:14px"><button class="btn" data-clnext="1">▶ Ván tiếp theo</button></div>`;
+  }
+  return html;
+}
+function bindColorLink(st) {
+  const def = CL_BOARD_DEFS[st.clBoardIdx || 0]; const idx = myIdx();
+  const pieces = { ...(st.clPieces || {}), ...(st.clProofPieces || {}) };
+  $$("[data-clsym]").forEach((b) => { b.onclick = () => { ui.clSelSym = b.dataset.clsym; sfx.click(); renderGame(); }; });
+  $$("[data-clproofsym]").forEach((b) => { b.onclick = () => { ui.clProofSym = b.dataset.clproofsym; ui.clLocalPaths[ui.clProofSym] = ui.clLocalPaths[ui.clProofSym] || [...((st.clPaths || {})[ui.clProofSym] || [])]; sfx.click(); renderGame(); }; });
+  $$("[data-clcell]").forEach((b) => { b.onclick = () => {
+    const [r, c] = b.dataset.clcell.split(",").map(Number); const k = clKey(r, c);
+    if (st.clPhase === "place" && st.clTurnIdx === idx) {
+      if (pieces[k]) { toast("Ô này đã có quân."); return; }
+      const ex = ui.clPending.findIndex((p) => p.r === r && p.c === c);
+      if (ex >= 0) { ui.clPending.splice(ex, 1); renderGame(); return; }
+      if (!ui.clSelSym) { toast("Hãy chọn một màu trong kho trước."); return; }
+      const need = (st.clTurnCount || 0) === 0 ? 1 : 2;
+      if (ui.clPending.length >= need) { toast(`Lượt này chỉ đặt ${need} quân.`); return; }
+      if (need === 2 && ui.clPending.some((p) => p.sym === ui.clSelSym)) { toast("Một lượt phải đặt 2 quân KHÁC MÀU."); return; }
+      ui.clPending.push({ sym: ui.clSelSym, r, c }); sfx.click(); renderGame(); return;
+    }
+    if (st.clPhase === "prove" && st.clProver === idx) {
+      if ((st.clProofPieces || {})[k]) { act({ type: "clRemovePiece", r, c }); return; }
+      const bySym = clPairCells(pieces); const odd = Object.keys(bySym).filter((s) => bySym[s].length === 1);
+      if (ui.clSelSym && odd.includes(ui.clSelSym) && !pieces[k]) { act({ type: "clAddPiece", sym: ui.clSelSym, r, c }); ui.clSelSym = null; return; }
+      const sym = ui.clProofSym;
+      if (!sym) { toast("Hãy chọn màu cần vẽ đường."); return; }
+      const path = (ui.clLocalPaths[sym] = ui.clLocalPaths[sym] || [...((st.clPaths || {})[sym] || [])]);
+      const last = path[path.length - 1];
+      if (last && last[0] === r && last[1] === c) { path.pop(); }
+      else {
+        if (path.length) { const [pr, pc] = path[path.length - 1]; if (Math.abs(pr - r) + Math.abs(pc - c) !== 1) { toast("Đường đi phải qua ô kề cạnh ô cuối hiện tại."); return; } }
+        else { const cells = bySym[sym] || []; if (!cells.some(([cr, cc]) => cr === r && cc === c)) { toast(`Đường phải bắt đầu từ một quân ${sym}.`); return; } }
+        if (path.some(([pr, pc]) => pr === r && pc === c)) { toast("Đường không được lặp ô."); return; }
+        path.push([r, c]);
+      }
+      act({ type: "clPaths", proofPaths: clone(ui.clLocalPaths) });
+      renderGame();
+    }
+  }; });
+  const place = $("[data-clplace]"); if (place) place.onclick = () => { const p = [...ui.clPending]; ui.clPending = []; act({ type: "clPlace", placements: p }); };
+  const clear = $("[data-clclear]"); if (clear) clear.onclick = () => { ui.clPending = []; renderGame(); };
+  const chal = $("[data-clchallenge]"); if (chal) chal.onclick = () => { ui.clPending = []; act({ type: "clChallenge" }); };
+  $$("[data-clchoose]").forEach((b) => { b.onclick = () => act({ type: "clChoose", value: Number(b.dataset.clchoose) }); });
+  const cp = $("[data-clclearpath]"); if (cp) cp.onclick = () => { if (ui.clProofSym) { ui.clLocalPaths[ui.clProofSym] = []; act({ type: "clPaths", proofPaths: clone(ui.clLocalPaths) }); renderGame(); } };
+  const sp = $("[data-clsubmitproof]"); if (sp) sp.onclick = () => act({ type: "clSubmitProof" });
+  const cc = $("[data-clconcede]"); if (cc) cc.onclick = () => act({ type: "clConcede" });
+  const nx = $("[data-clnext]"); if (nx) nx.onclick = () => { ui.clLocalPaths = {}; ui.clPending = []; act({ type: "clNext" }); };
+}
+
+/* ---------- HIT, STAY render ---------- */
+const HS_PHASE_LBL = { reveal: "Chọn lá công khai", bet1: "Vòng cược 1", hitstay: "Hit / Stay", bet2: "Vòng cược 2", roundEnd: "Kết thúc ván", finished: "Kết thúc trận" };
+function renderHitStay(st) {
+  const players = st.hsPlayers || {}; const order = st.order || [];
+  const turnPid = order[st.turnIdx ?? -1]; const me = players[myPid];
+  let html = `<p class="note" style="text-align:center">Giai đoạn: <b style="color:var(--gold2)">${HS_PHASE_LBL[st.phase] || st.phase}</b> · Bộ bài còn ${st.deckCount ?? "?"} lá · Trần cược vòng: ${st.betCap ?? "—"} chip</p><div class="hs-table">`;
+  for (const pid of order) {
+    const p = players[pid]; if (!p) continue;
+    const isTurn = turnPid === pid && (st.phase === "bet1" || st.phase === "bet2" || st.phase === "hitstay");
+    const sum = p.hand.every((cd) => cd.v !== null) ? hsHandSum(p.hand.filter((cd) => cd.v !== null)) : null;
+    html += `<div class="hs-seat ${isTurn ? "turn" : ""} ${pid === myPid ? "me" : ""}">
+      <div class="hd"><span class="nm">${esc(pName(pid))}${pid === myPid ? " (bạn)" : ""}</span>
+      <span class="tag">${p.chips} chip</span>${p.betTotal ? `<span class="tag grey">đã góp ${p.betTotal}</span>` : ""}${st.phase !== "reveal" && p.betRound ? `<span class="tag grey">cược vòng ${p.betRound}</span>` : ""}
+      ${p.out ? `<span class="tag" style="border-color:#7f1d2e;color:#fca5a5">Đã loại</span>` : ""}${p.folded ? `<span class="tag" style="border-color:#7f1d2e;color:#fca5a5">Fold</span>` : ""}${p.stayed ? `<span class="tag grey">Stay</span>` : ""}${isTurn ? `<span class="tag">Tới lượt</span>` : ""}</div>
+      <div class="hs-cards">${p.hand.map((cd, i) => {
+        const pub = cd.pub; const pickable = st.phase === "reveal" && pid === myPid && p.publicIdx < 0;
+        if (cd.v === null) return `<div class="hs-card back ${pickable ? "pickable" : ""}" ${pickable ? `data-hspick="${i}"` : ""}>?<small>ÚP</small></div>`;
+        return `<div class="hs-card ${cd.v < 0 ? "neg" : ""} ${pickable ? "pickable" : ""}" ${pickable ? `data-hspick="${i}"` : ""}>${cd.v}<small>${pub ? "CÔNG KHAI" : (pid === myPid ? "LÁ CỦA BẠN" : "ĐÃ LỘ")}</small></div>`;
+      }).join("")}</div>
+      ${pid === myPid && sum !== null ? `<p class="note" style="margin-top:6px">Tổng bài của bạn: <b style="color:var(--gold2)">${hsHandSum(p.hand)} </b>(giới hạn ${st.limit})</p>` : ""}
+    </div>`;
+  }
+  html += `</div>`;
+  // điều khiển của tôi
+  if (!st.finished && me && !me.out) {
+    if (st.phase === "reveal" && me.publicIdx < 0) html += `<p class="note" style="text-align:center;margin-top:12px">Chạm vào 1 trong 3 lá của bạn để chọn lá CÔNG KHAI cho cả bàn thấy.</p>`;
+    if ((st.phase === "bet1" || st.phase === "bet2") && turnPid === myPid && !me.folded && me.chips > 0) {
+      const cur = st.currentBet || 0, toCall = cur - me.betRound;
+      html += `<div class="controls-row" style="margin-top:14px">
+        ${toCall <= 0 ? `<button class="btn" data-hsbet="check">Check</button>` : `<button class="btn" data-hsbet="call">Call +${toCall} chip</button>`}
+        <input class="num-input" id="hs-raise" type="number" min="${cur + 1}" max="${st.betCap || 0}" value="${esc(ui.hsRaise)}" placeholder="Raise tới…" style="width:130px" />
+        <button class="btn dark" data-hsbet="raise">Raise</button>
+        <button class="btn danger" data-hsbet="fold">Fold</button></div>
+        <p class="note" style="text-align:center">Raise = tổng cược của BẠN trong vòng này, tối thiểu ${cur + 1}, tối đa trần ${st.betCap} chip.</p>`;
+    }
+    if (st.phase === "hitstay" && turnPid === myPid && !me.stayed && !me.folded) {
+      html += `<div class="controls-row" style="margin-top:14px"><button class="btn" data-hshit="1">Hit — rút thêm lá</button><button class="btn dark" data-hshit="0">Stay — dừng</button></div>
+      <p class="note" style="text-align:center">Tổng hiện tại của bạn: <b style="color:var(--gold2)">${hsHandSum(me.hand)}</b> / giới hạn ${st.limit}. Lá Hit sẽ lật ngửa cho cả bàn.</p>`;
+    }
+    if (st.phase === "roundEnd") html += `<div class="controls-row" style="margin-top:14px"><button class="btn" data-hsnext="1">▶ Ván tiếp theo</button></div>`;
+  }
+  // nút xử lý người vắng mặt (chủ phòng thao tác khi có người mất kết nối tới lượt)
+  if (!st.finished) {
+    const absentTurn = (st.phase === "bet1" || st.phase === "bet2" || st.phase === "hitstay") && turnPid && turnPid !== myPid && view.players.some((p) => p.pid === turnPid && !p.online);
+    const absentReveal = st.phase === "reveal" && order.some((t) => { const p = players[t]; return p && !p.out && p.publicIdx < 0 && view.players.some((pp) => pp.pid === t && !pp.online); });
+    if (absentTurn || absentReveal) html += `<div class="controls-row" style="margin-top:12px"><button class="btn dark" data-hsskip="1">⏭ Xử lý lượt của người mất kết nối</button></div>`;
+  }
+  return html;
+}
+function bindHitStay(st) {
+  $$("[data-hspick]").forEach((el) => { el.onclick = () => act({ type: "reveal", piece: Number(el.dataset.hspick) }); });
+  const raiseInput = $("#hs-raise"); if (raiseInput) raiseInput.oninput = () => { ui.hsRaise = raiseInput.value; };
+  $$("[data-hsbet]").forEach((b) => { b.onclick = () => {
+    const t = b.dataset.hsbet;
+    if (t === "raise") { const amt = parseInt(ui.hsRaise, 10); if (!amt) { toast("Hãy nhập mức Raise."); return; } act({ type: "raise", amount: amt }); }
+    else act({ type: t });
+  }; });
+  $$("[data-hshit]").forEach((b) => { b.onclick = () => act({ type: b.dataset.hshit === "1" ? "hit" : "stay" }); });
+  const nx = $("[data-hsnext]"); if (nx) nx.onclick = () => act({ type: "next" });
+  const sk = $("[data-hsskip]"); if (sk) sk.onclick = () => act({ type: "skip" });
+}
+
+/* ---------- COUNT THE CUBES render ---------- */
+function cubesSvg(heights) {
+  const rows = heights.length, cols = heights[0].length;
+  const DX = 30, DY = 15, DZ = 27;
+  const W = (cols + rows) * DX + 30, H = (cols + rows - 2) * DY + 60 + 4 * DZ + 30;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chồng khối lập phương">`;
+  const cubes = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) for (let z = 0; z < heights[y][x]; z++) cubes.push([x, y, z]);
+  cubes.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[2] - b[2]);
+  for (const [x, y, z] of cubes) {
+    const px = (x - y) * DX + (rows - 1) * DX + 15, py = (x + y) * DY - z * DZ + 4 * DZ + 20;
+    const top = `${px},${py - DZ} ${px + DX},${py - DZ + DY} ${px},${py - DZ + 2 * DY} ${px - DX},${py - DZ + DY}`;
+    const left = `${px - DX},${py - DZ + DY} ${px},${py - DZ + 2 * DY} ${px},${py + 2 * DY} ${px - DX},${py + DY}`;
+    const right = `${px},${py - DZ + 2 * DY} ${px + DX},${py - DZ + DY} ${px + DX},${py + DY} ${px},${py + 2 * DY}`;
+    svg += `<polygon points="${left}" fill="#8a743a" stroke="#07070c" stroke-width="1"/><polygon points="${right}" fill="#c39f3d" stroke="#07070c" stroke-width="1"/><polygon points="${top}" fill="#f0d48a" stroke="#07070c" stroke-width="1"/>`;
+  }
+  return svg + `</svg>`;
+}
+function renderCubes(st) {
+  const round = st.round || 1; const cfg = CB_CONFIGS[round - 1];
+  const stack = (st.stacks || [])[round - 1];
+  const answers = (st.answers || {})[String(round)] || {};
+  const mine = answers[myPid];
+  let html = `<div class="cb-wrap">${stack ? cubesSvg(stack.heights) : ""}</div>
+  <p class="note" style="text-align:center">Câu ${round}/5 — lưới ${cfg.cols}×${cfg.rows}, cao tối đa ${cfg.maxH}. Đếm TẤT CẢ các khối, kể cả khối bị khuất và khối đỡ phía dưới. Điểm = 100 + 2 × số giây còn lại nếu đúng.</p>`;
+  if (!st.finished) {
+    if (mine) html += `<p class="note" style="text-align:center">Bạn đã trả lời <b style="color:var(--gold2)">${mine.value === null ? "—" : mine.value}</b> — ${mine.correct ? `✅ Đúng! +${mine.points} điểm` : "❌ Chưa đúng"} (đáp án sẽ công bố khi mọi người trả lời xong hoặc hết giờ).</p>`;
+    else html += `<div class="controls-row" style="margin-top:10px"><input class="num-input" id="cb-input" type="number" min="0" max="999" value="${esc(ui.cbVal)}" placeholder="Số khối" /><button class="btn" data-cbanswer="1">Trả lời</button></div>`;
+  }
+  const rows = (st.order || []).map((pid) => { const a = answers[pid]; const done = round > 1 || st.finished || !!mine; return `<span class="stat">${esc(pName(pid))}: ${a ? (a.value === null && !done ? "đã trả lời" : (a.value === null ? "bỏ qua" : a.value + (a.correct ? " ✅" : " ❌"))) : "đang đếm…"}</span>`; }).join("");
+  html += `<div class="hud" style="margin-top:12px">${rows}</div>`;
+  return html;
+}
+function bindCubes(st) {
+  const inp = $("#cb-input"); if (inp) inp.oninput = () => { ui.cbVal = inp.value; };
+  const b = $("[data-cbanswer]");
+  if (b) b.onclick = () => { const v = parseInt(ui.cbVal, 10); if (Number.isNaN(v)) { toast("Hãy nhập một số."); return; } ui.cbVal = ""; act({ type: "answer", value: v }); };
+}
+
+/* ---------- HIDDEN WORD render ---------- */
+function renderHiddenWord(st) {
+  const setter = (st.hwOrder || [])[st.hwSetterIdx || 0];
+  const hints = st.hwHints || [];
+  let html = `<p class="note" style="text-align:center">Vòng ${st.hwVong || 1}/2 · Người ra đề hiện tại: <b style="color:var(--gold2)">${esc(pName(setter))}</b> · Đợt ${st.hwBatch || 1}/3 · Piece mua đáp án của bạn: <b style="color:var(--gold2)">${(st.hwPieces || {})[myPid] ?? 0}</b></p>`;
+  if (st.hwPhase === "pick") {
+    html += `<div class="center-col"><p class="note">Phong bì của bạn (chỉ bạn thấy) — chọn 1 từ làm từ bí mật:</p>
+    <div class="hw-env">${(st.hwMyEnvelope || []).map((w) => `<button class="btn ${st.hwMyPick === w ? "" : "dark"}" data-hwpick="${esc(w)}" ${st.hwMyPick ? "disabled" : ""}>${esc(w)}</button>`).join("")}</div>
+    <p class="note">${(st.order || []).map((pid) => `${esc(pName(pid))}: ${(st.hwPicked || {})[pid] ? "đã chọn 🔒" : "đang chọn…"}`).join(" · ")}</p></div>`;
+  }
+  if (st.hwPhase === "hint" || st.hwPhase === "guess") {
+    if (setter === myPid && st.hwMySecret) html += `<p class="note" style="text-align:center">Từ bí mật của bạn: <b style="color:var(--gold2)">${esc(st.hwMySecret)}</b> (chỉ bạn thấy)</p>`;
+    html += `<div class="hw-hints">${hints.length ? hints.map((h) => `<div class="hw-hint"><span class="w">${esc(h.word)}${h.auto ? " <span class='tag grey'>hệ thống gợi ý thêm</span>" : ""}</span><span class="pct-bar"><i style="width:${h.pct}%"></i></span><b style="color:var(--gold2)">${h.pct}%</b></div>`).join("") : `<p class="note" style="text-align:center">Chưa có gợi ý nào.</p>`}</div>`;
+    if (st.hwPhase === "hint" && setter === myPid) {
+      const used = hints.filter((h) => h.batch === (st.hwBatch || 1) && !h.auto).length;
+      html += `<div class="controls-row" style="margin-top:12px"><input class="word-input" id="hw-hint-input" placeholder="Nhập 1 danh từ gợi ý (có trong từ điển)…" value="${esc(ui.hwWord)}" /><button class="btn" data-hwhint="1">Gửi gợi ý (${used}/${HW_MAX_HINTS})</button><button class="btn dark" data-hwendhints="1">Kết thúc gợi ý → sang đoán</button></div>
+      <p class="note" style="text-align:center">Gợi ý đạt ≥${HW_HINT_THRESHOLD}% sẽ kết thúc ngay giai đoạn gợi ý. Kết thúc sớm sẽ công khai thêm gợi ý gần nghĩa nhất từ bảng liên tưởng.</p>`;
+    }
+    if (st.hwPhase === "guess") {
+      const submitted = (st.hwSubmitted || {})[myPid];
+      if (setter !== myPid && !submitted) {
+        html += `<div class="controls-row" style="margin-top:12px"><input class="word-input" id="hw-guess-input" placeholder="Đáp án của bạn…" value="${esc(ui.hwGuess)}" />
+        ${ui.hwUseExtra ? `<input class="word-input" id="hw-guess2-input" placeholder="Đáp án thêm (tốn 1 Piece)…" value="${esc(ui.hwGuess2)}" />` : ""}
+        <button class="btn" data-hwguess="1">Nộp đáp án</button>
+        <button class="btn ${ui.hwUseExtra ? "" : "dark"}" data-hwextra="1">${ui.hwUseExtra ? "Hủy đáp án thêm" : "Dùng 1 Piece: thêm 1 đáp án"}</button></div>
+        <p class="note" style="text-align:center">Đáp án chỉ đúng khi khớp từ chuẩn của ứng dụng. Mọi đáp án giữ kín tới khi cả phòng nộp xong.</p>`;
+      } else if (setter !== myPid) html += `<p class="note" style="text-align:center;margin-top:10px">Bạn đã nộp đáp án — chờ công bố…</p>`;
+      html += `<p class="note" style="text-align:center">${(st.order || []).filter((t) => t !== setter).map((pid) => `${esc(pName(pid))}: ${(st.hwSubmitted || {})[pid] ? "đã nộp 🔒" : "đang nghĩ…"}`).join(" · ")}</p>`;
+    }
+  }
+  if ((st.hwRevealed || []).length && st.hwPhase !== "pick") {
+    html += `<div class="card" style="margin-top:14px"><h3 style="font-size:1rem">Kết quả đợt công bố gần nhất</h3>${st.hwRevealed.map((r) => `<p style="margin-top:6px">${esc(pName(r.token))}: ${r.missed ? "không nộp" : r.answers.map((a) => `“${esc(a)}”`).join(", ")} — ${r.correct ? "✅ ĐÚNG" : "❌ sai"}</p>`).join("")}${st.hwLastTurn ? `<p class="note" style="margin-top:6px">Lượt ra đề trước: từ bí mật là “${esc(st.hwLastTurn.word)}”.</p>` : ""}</div>`;
+  }
+  return html;
+}
+function bindHiddenWord(st) {
+  $$("[data-hwpick]").forEach((b) => { b.onclick = () => act({ type: "hwPick", word: b.dataset.hwpick }); });
+  const hi = $("#hw-hint-input"); if (hi) hi.oninput = () => { ui.hwWord = hi.value; };
+  const hb = $("[data-hwhint]"); if (hb) hb.onclick = () => { const w = ui.hwWord.trim(); if (!w) { toast("Hãy nhập gợi ý."); return; } ui.hwWord = ""; act({ type: "hwHint", word: w }); };
+  const eh = $("[data-hwendhints]"); if (eh) eh.onclick = () => act({ type: "hwEndHints" });
+  const g1 = $("#hw-guess-input"); if (g1) g1.oninput = () => { ui.hwGuess = g1.value; };
+  const g2 = $("#hw-guess2-input"); if (g2) g2.oninput = () => { ui.hwGuess2 = g2.value; };
+  const ex = $("[data-hwextra]"); if (ex) ex.onclick = () => { ui.hwUseExtra = !ui.hwUseExtra; renderGame(); };
+  const gb = $("[data-hwguess]"); if (gb) gb.onclick = () => {
+    const words = [ui.hwGuess.trim()]; if (ui.hwUseExtra && ui.hwGuess2.trim()) words.push(ui.hwGuess2.trim());
+    if (!words[0]) { toast("Hãy nhập đáp án."); return; }
+    ui.hwGuess = ""; ui.hwGuess2 = ""; ui.hwUseExtra = false;
+    act({ type: "hwGuess", words });
+  };
+}
+
+/* ---------- Luật chơi ---------- */
+const RULES = {
+  wallgo: `<ul><li>Bàn 7×7. Trận 2 người: quân tròn đặt sẵn (A: B2, F6 · B: F2, B6), đặt quân vuông theo thứ tự A → B → B → A, không có phá tường. Trận 3 người: thứ tự A → B → C → C → B → A, mỗi người 1 tròn + 1 vuông và 1 lượt phá tường cả ván.</li><li>Mỗi lượt: di chuyển 1 quân rồi dựng 1 tường trên cạnh của ô đích. Quân tròn đi 1 bước thẳng hoặc 2 bước rẽ 90°; quân vuông đi 1–2 bước cùng một hướng. Không đi qua ô có quân; qua tường chỉ khi dùng lượt phá (tối đa 1 tường/lượt, trừ quyền khi dựng tường xong). Có thể hủy nước đi trước khi dựng tường.</li><li>Lãnh thổ: vùng liên thông chỉ chứa quân của một người thì thuộc người đó. Trận kết thúc khi mọi vùng có quân đều đơn chủ (hoặc bế tắc). Xếp hạng theo tổng diện tích, hòa thì so vùng lớn nhất. Mỗi lượt tối đa 90 giây — hết giờ hệ thống đi ngẫu nhiên.</li></ul>`,
+  hitstay: `<ul><li>Bộ 35 lá: −1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1; xáo lại mỗi ván. Chip đầu = 30 + Piece mang vào. Mỗi ván góp ante (ván 1–10: 1, tăng dần), xúc xắc ra giới hạn 5–12.</li><li>Luồng ván: chọn 1 lá công khai → cược vòng 1 → Hit/Stay (lá Hit lật ngửa) → cược vòng 2 → so bài. Trần cược mỗi vòng = số chip nhỏ nhất của người còn tranh pot lúc đầu vòng; thiếu chip được all-in.</li><li>So bài: tổng lớn nhất không vượt giới hạn thắng; bằng tổng thì nhiều lá hơn thắng; tất cả cùng vượt giới hạn thì chia pot cho tất cả người còn tranh pot. Hết chip thì bị loại; người cuối cùng còn chip thắng trận (+5 Piece).</li></ul>`,
+  equation: `<ul><li>Mỗi người tạo một phương trình bí mật ĐÚNG gồm đúng 9 ô (số 0–9 và + − × ÷ = ^) cho đối thủ đoán trong 5 phút; hết giờ hệ thống tự tạo đề hợp lệ.</li><li>Mỗi lượt, cả hai cùng gửi một chuỗi đoán 9 ô (chỉ cần đúng khuôn dạng, không cần đúng toán). Màu chỉ công bố khi cả hai đã gửi: xanh = đúng ký hiệu đúng vị trí; vàng = có ký hiệu đó nhưng sai vị trí (tính theo số lượng); đỏ = không có.</li><li>Ai giải đúng đề của đối thủ trước thì thắng (+4 Piece). Cả hai cùng đúng một lượt thì hòa ván, tạo đề mới đấu lại.</li></ul>`,
+  colorlink: `<ul><li>Kho 14 màu A–N, mỗi màu đúng 2 quân (X/Y là cặp cố định in sẵn trên một số bàn). Lượt mở đầu đặt 1 quân; các lượt sau đặt 2 quân KHÁC MÀU. Quân đã xác nhận không di chuyển được.</li><li>Đến lượt, thay vì đặt quân, bạn có thể tuyên bố “Không thể nối” — người đặt gần nhất phải chứng minh: bổ sung quân thứ hai cho màu đang lẻ (nếu cần) và vẽ đường nối mọi cặp, mỗi đường ít nhất 6 ô, đi ô kề cạnh, không chung ô, không qua quân lạ.</li><li>Chứng minh đúng: người chứng minh ghi 1 điểm; sai/hết 5 phút: người thách đấu ghi 1 điểm. Thắng trận khi đạt 3 điểm hoặc cao điểm hơn sau tối đa 5 ván.</li></ul>`,
+  cubes: `<ul><li>5 câu, độ khó tăng dần. Mỗi câu hiện một chồng khối lập phương trong thời gian giới hạn (30–40 giây).</li><li>Đếm TẤT CẢ các khối — kể cả khối bị khuất hoàn toàn và khối đỡ ở dưới. Mọi người trả lời đồng thời; đáp án của người khác giữ kín cho tới khi cả phòng trả lời xong hoặc hết giờ.</li><li>Đúng: 100 điểm + 2 điểm × số giây còn lại. Sai hoặc bỏ qua: 0 điểm. Tổng điểm cao nhất sau 5 câu thắng (+3 Piece).</li></ul>`,
+  hiddenword: `<ul><li>Mỗi người nhận phong bì riêng 5 danh từ và chọn 1 từ bí mật (chỉ mình thấy). Người ra đề luân phiên; trận 2 vòng, mỗi vòng mọi người ra đề một lần; điểm vòng 2 gấp đôi.</li><li>Mỗi lượt ra đề tối đa 3 đợt. Mỗi đợt: người ra đề gửi tối đa 10 gợi ý (phải có trong từ điển của ứng dụng), mỗi gợi ý được chấm % tương đồng công khai; đạt ≥95% hoặc đủ 10 gợi ý thì sang phần đoán (kết thúc sớm sẽ công khai thêm gợi ý gần nghĩa nhất).</li><li>Phần đoán đồng bộ: mọi người (trừ người ra đề) nộp 1 đáp án giữ kín; có thể tốn 1 Piece để nộp 2 đáp án (mỗi người 1 lần cho mỗi từ bí mật). Đoán đúng: vòng 1 +1, vòng 2 +2 điểm. Không ai đúng: người ra đề nhận điểm giữ bí mật bằng số đợt (vòng 2 gấp đôi).</li></ul>`,
+};
+function openRules(game) {
+  const g = GAMES[game];
+  openModal("Luật chơi", g.name, g.desc, `<div class="rules">${RULES[game]}</div>`, [{ label: "Đã hiểu", cls: "btn" }]);
+}
+/* ================= BOT LUYỆN TẬP =================
+ * Bot chơi qua ĐÚNG engine kiểm chứng của chủ phòng như người thật:
+ * mọi nước đi của bot đều bị kiểm tra hợp lệ như của khách. */
+let botTimer = null, botProofSaved = false;
+function botDriveSoon() {
+  if (!isSolo() || !room || room.status !== "playing") return;
+  clearTimeout(botTimer);
+  botTimer = setTimeout(botStep, 850 + rand(750));
+}
+function botStep() {
+  if (!isSolo() || !room || room.status !== "playing" || !room.state || room.state.finished) return;
+  const st = room.state; const B = "bot"; const bIdx = (st.order || []).indexOf(B);
+  if (bIdx < 0) return;
+  const doAct = (a) => { hostHandleAction(B, a); };
+  try {
+    if (st.kind === "wallgo") {
+      if ((st.order || [])[st.turnIdx || 0] !== B) return;
+      if (st.phase === "place") {
+        const taken = wgOccupied(st.pieces || []); const empties = [];
+        for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (!taken.has(`${r},${c}`)) empties.push([r, c]);
+        const cell = empties[rand(empties.length)]; if (cell) doAct({ type: "place", r: cell[0], c: cell[1], kind: "square" });
+      } else if (st.phase === "move") {
+        const turn = wgRandomTurn(new Set(st.walls || []), st.pieces || [], bIdx, (st.breaks || [])[bIdx] || 0);
+        if (turn) doAct({ type: "move", piece: turn.pieceIdx, path: turn.path.cells });
+        else doAct({ type: "timeout" });
+      } else if (st.phase === "wall") {
+        const moved = (st.pieces || [])[st.movedPiece ?? -1];
+        if (moved) { const opts = wgWallOptions(new Set(st.walls || []), moved.pos); if (opts.length) doAct({ type: "wall", wall: opts[rand(opts.length)] }); }
+      }
+      return;
+    }
+    if (st.kind === "hitstay") {
+      const players = st.hsPlayers || {}; const me = players[B]; if (!me) return;
+      const turnPid = (st.order || [])[st.turnIdx ?? -1];
+      if (st.phase === "reveal") { if (!me.out && me.publicIdx < 0) { const bi = me.hand.reduce((b, c, i) => (c.v > me.hand[b].v ? i : b), 0); doAct({ type: "reveal", piece: bi }); } return; }
+      if (st.phase === "bet1" || st.phase === "bet2") {
+        if (turnPid !== B || me.folded || me.out || me.chips <= 0) return;
+        const cur = st.currentBet || 0, toCall = cur - me.betRound;
+        if (toCall <= 0) { if (Math.random() < 0.18 && (st.betCap || 0) > cur) doAct({ type: "raise", amount: Math.min(st.betCap, cur + 1 + rand(3)) }); else doAct({ type: "check" }); }
+        else if (toCall <= 8 || Math.random() < 0.75) doAct({ type: "call" });
+        else doAct({ type: "fold" });
+        return;
+      }
+      if (st.phase === "hitstay") {
+        if (turnPid !== B || me.stayed || me.folded || me.out) return;
+        const sum = hsHandSum(me.hand);
+        if (sum <= (st.limit || 0) - 3 && (st.deck || []).length) doAct({ type: "hit" }); else doAct({ type: "stay" });
+        return;
+      }
+      if (st.phase === "roundEnd") { doAct({ type: "next" }); return; }
+      return;
+    }
+    if (st.kind === "equation") {
+      if (st.eqPhase === "create") { if (!(st.eqSecrets || {})[B]) doAct({ type: "eqSecret", syms: eqGenSecret() }); return; }
+      if (st.eqPhase === "guess") { if (!(st.eqPending || {})[B]) doAct({ type: "eqGuess", syms: eqGenSecret() }); return; }
+      return;
+    }
+    if (st.kind === "colorlink") {
+      const def = CL_BOARD_DEFS[st.clBoardIdx || 0];
+      if (st.clPhase === "choose") { if (st.clChooser === bIdx) doAct({ type: "clChoose", value: rand(2) }); return; }
+      if (st.clPhase === "place") {
+        if (st.clTurnIdx !== bIdx) return;
+        if (st.clLastPlacer === 1 - bIdx && (st.clTurnCount || 0) >= 4 && Math.random() < 0.45) { doAct({ type: "clChallenge" }); return; }
+        const need = (st.clTurnCount || 0) === 0 ? 1 : 2;
+        const blocked = clBlockedSet(def); const pieces = st.clPieces || {};
+        const empties = [];
+        for (let r = 0; r < def.rows; r++) for (let c = 0; c < def.cols; c++) if (clIsPlayable(def, blocked, r, c) && !pieces[clKey(r, c)]) empties.push([r, c]);
+        const stock = clStockLeft(pieces); const syms = shuffle(CL_SYMS.filter((s) => (stock[s] || 0) > 0));
+        const cells = shuffle(empties);
+        if (cells.length >= need && syms.length >= need) doAct({ type: "clPlace", placements: Array.from({ length: need }, (_, i) => ({ sym: syms[i], r: cells[i][0], c: cells[i][1] })) });
+        return;
+      }
+      if (st.clPhase === "prove") {
+        if (st.clProver !== bIdx) return;
+        const merged = { ...(st.clPieces || {}), ...(st.clProofPieces || {}) };
+        const bySym = clPairCells(merged); const odd = Object.keys(bySym).filter((s) => bySym[s].length === 1);
+        if (odd.length) {
+          const blocked = clBlockedSet(def); const empties = [];
+          for (let r = 0; r < def.rows; r++) for (let c = 0; c < def.cols; c++) if (clIsPlayable(def, blocked, r, c) && !merged[clKey(r, c)]) empties.push([r, c]);
+          const cell = empties[rand(empties.length)];
+          if (cell) { botProofSaved = false; doAct({ type: "clAddPiece", sym: odd[0], r: cell[0], c: cell[1] }); }
+          else doAct({ type: "clConcede" });
+          return;
+        }
+        if (!botProofSaved) {
+          const used = new Set(); const paths = {}; let okAll = true;
+          for (const sym of Object.keys(bySym).sort()) { const p = clFindPath(def, merged, sym, used, 40000); if (!p) { okAll = false; break; } paths[sym] = p; for (const [r, c] of p) used.add(clKey(r, c)); }
+          if (okAll) { botProofSaved = true; doAct({ type: "clPaths", proofPaths: paths }); }
+          else doAct({ type: "clConcede" });
+          return;
+        }
+        botProofSaved = false;
+        doAct({ type: "clSubmitProof" });
+        return;
+      }
+      if (st.clPhase === "roundEnd") { doAct({ type: "clNext" }); return; }
+      return;
+    }
+    if (st.kind === "cubes") {
+      const round = st.round || 1; const answers = (st.answers || {})[String(round)] || {};
+      if (answers[B]) return;
+      const total = (st.stacks || [])[round - 1] ? st.stacks[round - 1].total : 0;
+      const value = Math.random() < 0.65 ? total : Math.max(0, total + [-2, -1, 1, 2, 3][rand(5)]);
+      doAct({ type: "answer", value });
+      return;
+    }
+    if (st.kind === "hiddenword") {
+      const setter = (st.hwOrder || [])[st.hwSetterIdx || 0];
+      if (st.hwPhase === "pick") { if (!(st.hwPicks || {})[B]) { const env = (st.hwEnvelopes || {})[B] || []; const used = (st.hwUsedWords || {})[B] || []; const rem = env.filter((w) => !used.includes(w)); if (rem.length) doAct({ type: "hwPick", word: rem[rand(rem.length)] }); } return; }
+      if (st.hwPhase === "hint") {
+        if (setter !== B) return;
+        const secret = st.hwSecret; const def = HW_BANK_MAP[secret]; if (!def) return;
+        const usedHints = (st.hwBatchHints || []);
+        if (usedHints.length >= 6) { doAct({ type: "hwEndHints" }); return; }
+        const cands = [...def.assoc].sort((a, b) => b[1] - a[1]).map(([w]) => w).filter((w) => !usedHints.includes(w) && w !== secret);
+        if (cands.length) doAct({ type: "hwHint", word: cands[0] });
+        else doAct({ type: "hwEndHints" });
+        return;
+      }
+      if (st.hwPhase === "guess") {
+        if (setter === B || (st.hwSubmissions || {})[B]) return;
+        const ranked = hwRankCandidates(st.hwHints || [], HW_BANK.map((w) => w.word));
+        if (ranked.length) doAct({ type: "hwGuess", words: [ranked[0].word] });
+        return;
+      }
+      return;
+    }
+  } catch (e) { /* bot bỏ qua lỗi lượt này */ }
+}
+
+render();
+</script>
+</body>
+</html>
