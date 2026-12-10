@@ -10,6 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- Transformers.js 2.17.2 chỉ có bản ES module (không có global khi nạp bằng thẻ script
+         thường) — thư viện được nạp lười bằng import() trong hwLoadModel, xem HW_LIB_URL. -->
     <style>
       :root {
         --bg: #07070c; --bg2: #0d0d16; --panel: #12121e; --panel2: #181828;
@@ -84,15 +86,17 @@
       /* game screen */
       .game-top { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
       .game-top h2 { font-size: 1.12rem; font-weight: 800; flex: 1; text-align: center; }
-      .hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+      .hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-bottom: 12px; min-height: 42px; }
+      [data-countdown] { display: inline-block; min-width: 3.6ch; text-align: center; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
       .hud .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; font-size: .85rem; color: var(--muted); }
       .hud .stat b { color: var(--text); font-size: 1rem; }
       .hud .stat b.gold { color: var(--gold2); }
       .hud .stat.me { border-color: var(--gold-dim); }
-      .status-line { text-align: center; font-size: .95rem; min-height: 1.5em; margin-bottom: 10px; color: var(--gold2); font-weight: 600; line-height: 1.5; }
+      .status-line { text-align: center; font-size: 1rem; font-weight: 700; min-height: 3.55em; margin-bottom: 10px; color: var(--gold2); line-height: 1.5; display: flex; align-items: center; justify-content: center; padding: 2px 6px; }
       .center-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
       .controls-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
-      .log-box { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .82rem; color: var(--muted); line-height: 1.6; max-height: 170px; overflow-y: auto; width: 100%; }
+      .log-box { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .93rem; color: var(--muted); line-height: 1.65; height: 172px; overflow-y: auto; width: 100%; }
+      .log-box b { color: var(--gold2); }
       .log-box div + div { border-top: 1px dashed rgba(255,255,255,.05); }
       /* wallgo */
       .wg-wrap { width: min(94vw, 480px); margin: 0 auto; }
@@ -143,7 +147,11 @@
       .hw-env { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
       .hw-hints { display: flex; flex-direction: column; gap: 6px; width: 100%; }
       .hw-hint { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-      .hw-hint .w { font-weight: 700; flex: 1; }
+      .hw-hint .w { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.03rem; color: var(--text); }
+      .hw-hint b.pct { color: var(--gold2); font-size: 1.08rem; font-variant-numeric: tabular-nums; flex: none; }
+      .hw-hint.hw-pending { border-style: dashed; opacity: .85; }
+      .hw-suggest { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; }
+      @media (max-width: 430px) { .pct-bar { width: 84px; } .status-line { font-size: .95rem; min-height: 3.7em; } }
       .pct-bar { width: 110px; height: 9px; border-radius: 99px; background: var(--panel2); overflow: hidden; flex: none; }
       .pct-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a743a, var(--gold)); }
       .word-input { flex: 1; min-width: 170px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); padding: 11px 14px; font-size: 1rem; min-height: 46px; }
@@ -323,7 +331,7 @@ const GAMES = {
   equation:  { name: "Đèn Giao Thông Phương Trình", sub: "신호등 방정식", min: 2, max: 2, winPieces: 4, desc: "Mỗi người tạo một phương trình bí mật đúng 9 ô cho đối thủ đoán; chấm xanh/vàng/đỏ theo số lượng." },
   colorlink: { name: "Color Link", sub: "컬러 링크", min: 2, max: 2, winPieces: 2, desc: "14 màu A–N, mỗi màu 2 quân. Đặt quân theo lượt, tuyên bố “Không thể nối” và chứng minh nối tất cả các cặp (đường ≥ 6 ô)." },
   cubes:     { name: "Count the Cubes", sub: "큐브 세기", min: 2, max: 6, winPieces: 3, desc: "Đếm tổng số khối lập phương — kể cả khối bị khuất và khối đỡ ở dưới. Đúng và nhanh nhất ăn điểm." },
-  hiddenword:{ name: "Hidden Word", sub: "히든 워드", min: 2, max: 6, winPieces: 3, desc: "Luân phiên ra đề từ phong bì riêng: gợi ý chấm % tương đồng, cả phòng đoán đồng bộ, đấu 2 vòng." },
+  hiddenword:{ name: "Hidden Word", sub: "히든 워드", min: 2, max: 6, winPieces: 3, desc: "Luân phiên ra đề từ phong bì riêng: gợi ý tiếng Việt tự do được mô hình ngữ nghĩa chấm % tương đồng, cả phòng đoán đồng bộ, đấu 2 vòng." },
 };
 const GAME_ORDER = ["wallgo", "hitstay", "equation", "colorlink", "cubes", "hiddenword"];
 /* ================= WALL GO II — luật dùng chung ================= */
@@ -661,6 +669,153 @@ const HW_GROUPS = {}, HW_CATS = {};
 for (const w of HW_BANK) { HW_GROUPS[w.word] = w.groups; HW_CATS[w.word] = w.cat; }
 for (const w of HW_BANK) for (const [a] of w.assoc) if (!HW_GROUPS[a]) { HW_GROUPS[a] = w.groups; HW_CATS[a] = w.cat; }
 const hwNorm = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+
+/* ---------- Bộ chấm ngữ nghĩa Hidden Word — embedding chạy trong trình duyệt ----------
+ * Mô hình Xenova/paraphrase-multilingual-MiniLM-L12-v2 (bản quantized) qua Transformers.js,
+ * tải lười khi vào Hidden Word. Việc chấm chạy tại MÁY CHỦ PHÒNG (host-authoritative):
+ * từ bí mật không rời máy chủ phòng, khách chỉ nhận điểm đã công bố. Chế độ luyện tập
+ * với bot chấm ngay trên máy người chơi (vẫn là vai chủ phòng).
+ * Phiên bản bộ chấm cố định: HW_SCORER_VERSION (mô hình) + HW_CALIB_VERSION (quy đổi điểm).
+ * Điểm đã công bố được lưu trong trạng thái trận (hwHints) nên tải lại không đổi lịch sử;
+ * cache theo keyword + nội dung đã chuẩn hóa + phiên bản giúp chấm lại cho cùng một điểm. */
+const HW_MAX_INPUT = 200; // giới hạn ký tự mỗi lần nhập — quy ước kỹ thuật, chỉnh tại đây
+const HW_LIB_URL = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js";
+const HW_MODEL_ID = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
+const HW_SCORER_VERSION = "emb-minilm-vi-v1";
+const HW_CALIB_VERSION = "calib-v1";
+let hwExtractor = null, hwModelStatus = "idle", hwModelProgress = 0, hwModelError = "", hwModelPromise = null, hwModelSynced = "";
+const hwEmbCache = new Map(), hwScoreCache = new Map();
+/* Hiệu chỉnh cosine → thang 0–100 (calib-v1): nội suy tuyến tính giữa các mốc.
+ * Cosine của MiniLM đa ngôn ngữ với cặp không liên quan thường nằm ~0.0–0.3, cùng lĩnh vực
+ * ~0.45–0.7, rất gần nghĩa ~0.9+. Ngưỡng 95% chỉ đạt khi cosine ≳ 0.96 — tức thật sự rất gần nghĩa. */
+const HW_CALIB_POINTS = [[0, 2], [0.15, 8], [0.3, 20], [0.45, 36], [0.6, 52], [0.7, 64], [0.8, 76], [0.88, 85], [0.93, 91], [0.96, 95], [0.985, 98], [1, 100]];
+function hwCalibrate(cos) {
+  const c = Math.max(0, Math.min(1, cos)); const pts = HW_CALIB_POINTS;
+  for (let i = 1; i < pts.length; i++) { if (c <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return Math.round(y0 + (y1 - y0) * ((c - x0) / (x1 - x0))); } }
+  return 100;
+}
+const HW_GLUE_WORDS = new Set(["là", "của", "ở", "cho", "để", "khi", "trước", "sau", "và", "với", "trong", "trên", "dưới", "nơi", "người", "có", "được", "bằng", "theo", "về", "ra", "vào", "làm", "hay", "hoặc", "như", "đang", "sẽ", "đã", "một", "những", "các", "này", "đó", "thì", "mà"]);
+function hwHasNegation(text) {
+  const toks = hwNorm(text).split(" ").filter(Boolean);
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if ((t === "không" || t === "chẳng") && toks[i + 1] === "phải") return true;
+    if (t === "chẳng" || t === "chả" || t === "đừng" || t === "chưa") return true;
+    if (t === "không" && toks[i - 1] !== "hàng") return true; // loại trừ “hàng không” (aviation) — không phải phủ định
+  }
+  return false;
+}
+function hwSyncModelStatus() {
+  if (!room || !room.state || room.state.kind !== "hiddenword") return;
+  const sig = hwModelStatus + "|" + hwModelProgress + "|" + hwModelError;
+  if (sig === hwModelSynced) return; hwModelSynced = sig;
+  room.state.hwModelStatus = { status: hwModelStatus, progress: hwModelProgress, error: hwModelError };
+  if (amHost() && room.status === "playing") broadcastViews();
+}
+function hwLoadModel() {
+  if (hwModelPromise) return hwModelPromise;
+  hwModelStatus = "loading"; hwModelError = ""; hwModelProgress = 0; hwSyncModelStatus();
+  hwModelPromise = (async () => {
+    try {
+      /* Biến toàn cục của Transformers.js là `transformers` (viết thường). Bản 2.17.2 chỉ
+       * phát hành dạng ES module nên thẻ script thường không tạo global nào — nếu global
+       * chưa có sẵn thì nạp module bằng import() và dùng chính namespace của thư viện. */
+      let transformers = (typeof window !== "undefined" && window.transformers) || null;
+      if (!transformers) {
+        try { transformers = await import(HW_LIB_URL); } catch (e) { transformers = null; }
+      }
+      if (!transformers || typeof transformers.pipeline !== "function") throw new Error("không tải được thư viện mô hình (Transformers.js) — kiểm tra kết nối mạng");
+      transformers.env.allowLocalModels = false;
+      hwExtractor = await transformers.pipeline("feature-extraction", HW_MODEL_ID, { quantized: true, progress_callback: (p) => { if (p && p.status === "progress" && p.total) { const pc = Math.round((p.loaded / p.total) * 100); if (pc !== hwModelProgress) { hwModelProgress = pc; hwSyncModelStatus(); } } } });
+      hwModelStatus = "ready"; hwModelProgress = 100;
+    } catch (e) {
+      hwModelStatus = "error"; hwModelError = String((e && e.message) || e); hwExtractor = null; hwModelPromise = null;
+    }
+    hwSyncModelStatus();
+    return hwExtractor;
+  })();
+  return hwModelPromise;
+}
+function hwRetryModel() { hwModelPromise = null; hwModelStatus = "idle"; hwModelError = ""; return hwLoadModel(); }
+async function hwEnsureModel() {
+  const ex = await hwLoadModel();
+  if (!ex) throw new Error("bộ chấm ngữ nghĩa chưa sẵn sàng" + (hwModelError ? " (" + hwModelError + ")" : "") + " — hãy thử lại sau ít giây.");
+  return ex;
+}
+async function hwEmbed(text) {
+  if (hwEmbCache.has(text)) return hwEmbCache.get(text);
+  const ex = await hwEnsureModel();
+  const out = await ex(text, { pooling: "mean", normalize: true });
+  hwEmbCache.set(text, out.data);
+  return out.data;
+}
+/* semanticSimilarity: % tương đồng ngữ nghĩa của TOÀN BỘ nội dung nhập với keyword.
+ * Đánh giá cả cụm (không lấy điểm từ riêng lẻ cao nhất); cụm có phủ định mà keyword không có
+ * (hoặc ngược lại) bị giảm mạnh để phân biệt khẳng định/phủ định. Làm tròn về số nguyên —
+ * chính số nguyên này được hiển thị và dùng kiểm tra ngưỡng 95%. */
+async function hwSemanticScore(secret, text) {
+  const s = hwNorm(secret), t = hwNorm(text);
+  if (t === s) return 100;
+  const key = HW_SCORER_VERSION + "|" + HW_CALIB_VERSION + "|" + s + "|" + t;
+  if (hwScoreCache.has(key)) return hwScoreCache.get(key);
+  const [a, b] = await Promise.all([hwEmbed(s), hwEmbed(t)]);
+  let dot = 0; for (let i = 0; i < a.length; i++) dot += a[i] * b[i]; // vector đã chuẩn hóa → dot = cosine
+  let pct = hwCalibrate(dot);
+  if (hwHasNegation(t) !== hwHasNegation(s)) pct = Math.min(pct, Math.round(pct * 0.55));
+  const toks = t.split(" ").filter(Boolean);
+  if (toks.length >= 5 && !toks.some((w) => HW_GLUE_WORDS.has(w))) pct = Math.round(pct * 0.9); // chống liệt kê từ rời rạc để gom điểm
+  pct = Math.max(0, Math.min(100, pct));
+  hwScoreCache.set(key, pct);
+  return pct;
+}
+/* Chặn lộ đáp án trong giai đoạn gợi ý: kiểm tra keyword xuất hiện NGUYÊN VẸN theo ranh giới
+ * từ sau chuẩn hóa (so khớp dãy token liên tiếp) — tránh chặn nhầm kiểu chuỗi con thô
+ * (ví dụ keyword “hoa” không chặn “hoàn thành”). */
+function hwContainsKeyword(secret, text) {
+  const st = hwNorm(secret).split(" ").filter(Boolean), tt = hwNorm(text).split(" ").filter(Boolean);
+  if (!st.length || tt.length < st.length) return false;
+  for (let i = 0; i + st.length <= tt.length; i++) if (st.every((tok, j) => tt[i + j] === tok)) return true;
+  return false;
+}
+/* Kiểm tra đầu vào gợi ý (dùng chung cho lớp host-flow và engine): nội dung sau chuẩn hóa
+ * phải có chữ, ≤ HW_MAX_INPUT ký tự, không chứa nguyên keyword, không trùng trong đợt.
+ * KHÔNG còn yêu cầu nằm trong từ điển — từ/cụm từ tự do đều được chấm. */
+function hwCheckHint(state, pid, rawWord) {
+  if (state.hwPhase !== "hint") throw new Error("Chưa tới giai đoạn gợi ý.");
+  if (pid !== hwSetterPid(state)) throw new Error("Chỉ người ra đề mới được gửi gợi ý.");
+  const word = hwNorm(rawWord || "");
+  if (!word) throw new Error("Gợi ý trống — hãy nhập một từ hoặc cụm từ tiếng Việt.");
+  if (word.length > HW_MAX_INPUT) throw new Error(`Gợi ý quá dài — tối đa ${HW_MAX_INPUT} ký tự mỗi lần nhập.`);
+  if (!/[a-zà-ỹ]/i.test(word)) throw new Error("Nội dung chưa giống một từ/cụm từ tiếng Việt — hãy nhập chữ, không chỉ số hoặc ký hiệu.");
+  if (hwContainsKeyword(state.hwSecret || "", word)) throw new Error("Gợi ý chứa nguyên đáp án — không được lộ trực tiếp từ bí mật, hãy diễn đạt bằng cách khác.");
+  if ((state.hwBatchHints || []).includes(word)) throw new Error("Gợi ý này đã được dùng trong đợt hiện tại.");
+  const usedThisBatch = (state.hwHints || []).filter((h) => h.batch === (state.hwBatch || 1) && !h.auto).length;
+  if (usedThisBatch >= HW_MAX_HINTS) throw new Error("Đã dùng đủ 10 gợi ý của đợt này.");
+  return word;
+}
+/* Gợi ý hệ thống khi kết thúc đợt: chọn ứng viên gần nghĩa nhất theo CHÍNH mô hình
+ * (ứng viên lấy từ bảng liên tưởng của keyword). Trả null nếu mô hình chưa sẵn sàng —
+ * khi đó engine dùng bảng liên tưởng cũ làm phương án dự phòng để trận không bị kẹt. */
+async function hwPickAutoHintSafe(state, extraExclude) {
+  try {
+    const secret = state.hwSecret || ""; const def = HW_BANK_MAP[secret]; if (!def) return null;
+    const published = (state.hwHints || []).map((h) => h.word); if (extraExclude) published.push(extraExclude);
+    const cands = def.assoc.map(([w]) => w).filter((w) => w !== secret && !published.includes(w));
+    let best = null;
+    for (const w of cands) { const pct = await hwSemanticScore(secret, w); if (!best || pct > best.pct) best = { word: w, pct }; }
+    return best;
+  } catch (e) { return null; }
+}
+/* Khôi phục dấu (phía người chơi): tra từ điển chung của game theo dạng bỏ dấu.
+ * Chỉ GỢI Ý để người chơi xác nhận — không dùng từ bí mật, không tự sửa nội dung đã gửi. */
+const hwStrip = (s) => hwNorm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d");
+const HW_STRIP_MAP = (() => { const m = {}; for (const w of HW_VOCAB) { const k = hwStrip(w); (m[k] = m[k] || new Set()).add(w); } for (const k of Object.keys(m)) m[k] = [...m[k]]; return m; })();
+function hwDiacriticCandidates(raw) {
+  const n = hwNorm(raw); if (!n) return null;
+  if (hwStrip(n) !== n) return null; // đã có dấu → không gợi ý
+  const cands = (HW_STRIP_MAP[n] || []).filter((c) => c !== n);
+  return cands.length ? cands.slice(0, 4) : null;
+}
 function hwScore(secret, hint) {
   const def = HW_BANK_MAP[secret]; if (!def) return 0;
   if (hint === secret) return 100;
@@ -758,6 +913,7 @@ function initGameState(game, order, room) {
       hwPicks: {}, hwHints: [], hwBatchHints: [], hwSubmissions: {}, hwRevealed: [], hwScores: Object.fromEntries(order.map((t) => [t, 0])),
       hwPieces: Object.fromEntries(order.map((t) => [t, ((room.lb[t] && room.lb[t].pieces) || 0)])), hwSpent: Object.fromEntries(order.map((t) => [t, 0])),
       hwExtraUsed: {}, hwTurnSetterPoints: 0, hwLastTurn: null, hwDeadline: Date.now() + 180000,
+      hwScorer: HW_SCORER_VERSION, hwPendingHint: null, hwModelStatus: { status: hwModelStatus, progress: hwModelProgress, error: hwModelError },
       message: "Vòng 1 — mỗi người nhận một phong bì riêng gồm 5 danh từ. Hãy chọn 1 từ trong phong bì của bạn làm từ bí mật cho lượt ra đề của mình (chỉ bạn thấy phong bì của mình)." };
   }
   return base;
@@ -1294,11 +1450,15 @@ function hwStartTurn(room, state) {
   state.hwPhase = "hint"; state.hwDeadline = Date.now() + 15 * 60 * 1000;
   state.message = `Lượt ra đề của ${nameOf(room, setter)} — đợt 1: người ra đề gửi tối đa ${HW_MAX_HINTS} gợi ý; gợi ý đạt từ ${HW_HINT_THRESHOLD}% sẽ kết thúc ngay giai đoạn gợi ý.`;
 }
-function hwEndHintPhase(state, byThreshold) {
+function hwEndHintPhase(state, byThreshold, autoPick) {
   const secret = state.hwSecret || "";
-  if (!byThreshold) { const published = (state.hwHints || []).map((h) => h.word); const auto = hwAutoHint(secret, published); if (auto) (state.hwHints = state.hwHints || []).push({ word: auto, pct: hwScore(secret, auto), auto: true, batch: state.hwBatch || 1 }); }
+  if (!byThreshold) {
+    const published = (state.hwHints || []).map((h) => h.word);
+    if (autoPick && autoPick.word && !published.includes(autoPick.word)) (state.hwHints = state.hwHints || []).push({ word: autoPick.word, pct: autoPick.pct, auto: true, batch: state.hwBatch || 1 });
+    else { const auto = hwAutoHint(secret, published); if (auto) (state.hwHints = state.hwHints || []).push({ word: auto, pct: hwScore(secret, auto), auto: true, batch: state.hwBatch || 1 }); }
+  }
   state.hwPhase = "guess"; state.hwSubmissions = {}; state.hwDeadline = Date.now() + 5 * 60 * 1000;
-  state.message = byThreshold ? `Một gợi ý đã đạt từ ${HW_HINT_THRESHOLD}% — giai đoạn gợi ý kết thúc sớm! Mọi người (trừ người ra đề) nộp đáp án của đợt ${state.hwBatch}.` : `Giai đoạn gợi ý của đợt ${state.hwBatch} kết thúc — hệ thống đã công khai thêm gợi ý gần nghĩa nhất từ bảng liên tưởng. Mọi người (trừ người ra đề) nộp đáp án.`;
+  state.message = byThreshold ? `Một gợi ý đã đạt từ ${HW_HINT_THRESHOLD}% — giai đoạn gợi ý kết thúc sớm! Mọi người (trừ người ra đề) nộp đáp án của đợt ${state.hwBatch}.` : `Giai đoạn gợi ý của đợt ${state.hwBatch} kết thúc — hệ thống đã công khai thêm gợi ý gần nghĩa nhất. Mọi người (trừ người ra đề) nộp đáp án.`;
 }
 function hwEndTurn(room, state) {
   const setter = hwSetterPid(state);
@@ -1339,18 +1499,18 @@ function hwAutoPickMissing(state) {
   const picks = (state.hwPicks = state.hwPicks || {}), used = state.hwUsedWords || {}, envelopes = state.hwEnvelopes || {};
   for (const t of state.order) { if (picks[t]) continue; const remaining = (envelopes[t] || []).filter((w) => !(used[t] || []).includes(w)); const pick = remaining[rand(remaining.length)]; if (pick) { picks[t] = pick; ((state.hwUsedWords = state.hwUsedWords || {})[t] = (state.hwUsedWords || {})[t] || []).push(pick); } }
 }
-function hwAdvanceIfExpired(room, state) {
+function hwAdvanceIfExpired(room, state, autoPick) {
   let result = null, guard = 0;
   while (!state.finished && state.hwDeadline && Date.now() >= state.hwDeadline && guard++ < 4) {
     if (state.hwPhase === "pick") { hwAutoPickMissing(state); state.message = "Hết giờ chọn từ — hệ thống đã tự chọn một từ trong phong bì cho người chưa chọn."; if (state.order.every((t) => (state.hwPicks || {})[t])) hwStartTurn(room, state); else break; }
-    else if (state.hwPhase === "hint") hwEndHintPhase(state, false);
+    else if (state.hwPhase === "hint") hwEndHintPhase(state, false, autoPick);
     else if (state.hwPhase === "guess") result = hwResolveBatch(room, state) || result;
     else break;
   }
   return result;
 }
 function hwApply(room, state, pid, action) {
-  const expired = hwAdvanceIfExpired(room, state);
+  const expired = hwAdvanceIfExpired(room, state, action && action._autoPick);
   if (state.finished) return expired || { finished: true, winnerTokens: state.winnerTokens || [], winPieces: GAMES.hiddenword.winPieces, message: state.message };
   if (action.type === "tick") return { ...NF, message: state.message || "Đã cập nhật đồng hồ." };
   if (!state.order.includes(pid)) throw new Error("Bạn không ở trong trận này.");
@@ -1369,28 +1529,26 @@ function hwApply(room, state, pid, action) {
     return { ...NF, message: state.message };
   }
   if (action.type === "hwHint") {
-    if (state.hwPhase !== "hint") throw new Error("Chưa tới giai đoạn gợi ý.");
-    if (pid !== setter) throw new Error("Chỉ người ra đề mới được gửi gợi ý.");
-    const secret = state.hwSecret || ""; const word = hwNorm(action.word || "");
-    if (!HW_VOCAB_SET.has(word)) throw new Error("Từ này chưa có trong từ điển của ứng dụng — gợi ý không được tính, hãy thử một danh từ khác.");
-    if (word === secret) throw new Error("Gợi ý không được trùng chính đáp án.");
+    /* semanticSimilarity do lớp host-flow chấm bằng mô hình và truyền vào qua action._pct.
+     * Điểm là số nguyên đã làm tròn — hiển thị bao nhiêu thì kiểm tra ngưỡng bấy nhiêu. */
+    const word = hwCheckHint(state, pid, action.word);
+    const secret = state.hwSecret || "";
     const batchHints = (state.hwBatchHints = state.hwBatchHints || []);
-    if (batchHints.includes(word)) throw new Error("Gợi ý này đã được dùng trong đợt hiện tại.");
     const hints = (state.hwHints = state.hwHints || []);
     const usedThisBatch = hints.filter((h) => h.batch === (state.hwBatch || 1) && !h.auto).length;
-    if (usedThisBatch >= HW_MAX_HINTS) throw new Error("Đã dùng đủ 10 gợi ý của đợt này.");
-    const pct = hwScore(secret, word);
+    const pct = typeof action._pct === "number" ? action._pct : hwScore(secret, word);
     hints.push({ word, pct, batch: state.hwBatch || 1 }); batchHints.push(word);
     if (pct >= HW_HINT_THRESHOLD) hwEndHintPhase(state, true);
-    else if (usedThisBatch + 1 >= HW_MAX_HINTS) hwEndHintPhase(state, false);
-    else state.message = `Gợi ý “${word}” đạt ${pct}% tương đồng (điểm theo bộ chấm của ứng dụng). Đã dùng ${usedThisBatch + 1}/${HW_MAX_HINTS} gợi ý của đợt ${state.hwBatch}.`;
+    else if (usedThisBatch + 1 >= HW_MAX_HINTS) hwEndHintPhase(state, false, action._autoPick);
+    else state.message = `Gợi ý “${word}” đạt ${pct}% tương đồng. Đã dùng ${usedThisBatch + 1}/${HW_MAX_HINTS} gợi ý của đợt ${state.hwBatch}. Điểm tương đồng do mô hình ước lượng.`;
     return { ...NF, message: state.message };
   }
   if (action.type === "hwEndHints") {
     if (state.hwPhase !== "hint") throw new Error("Chưa tới giai đoạn gợi ý.");
     if (pid !== setter) throw new Error("Chỉ người ra đề mới kết thúc giai đoạn gợi ý.");
+    if (state.hwPendingHint) throw new Error("Đang chấm gợi ý — chờ điểm công bố rồi hãy kết thúc.");
     if (!(state.hwBatchHints || []).length) throw new Error("Hãy gửi ít nhất 1 gợi ý trước khi kết thúc.");
-    hwEndHintPhase(state, false);
+    hwEndHintPhase(state, false, action._autoPick);
     return { ...NF, message: state.message };
   }
   if (action.type === "hwGuess") {
@@ -1400,7 +1558,13 @@ function hwApply(room, state, pid, action) {
     if (subs[pid]) throw new Error("Bạn đã nộp đáp án của đợt này rồi — đáp án đã khóa, hãy chờ công bố.");
     const words = (action.words || []).map((w) => hwNorm(w));
     if (words.length < 1 || words.length > 2) throw new Error("Hãy nộp 1 đáp án (hoặc 2 nếu dùng quyền thêm đáp án).");
-    for (const w of words) if (!HW_VOCAB_SET.has(w)) throw new Error(`“${w}” chưa có trong từ điển của ứng dụng — đáp án chưa được ghi nhận.`);
+    /* answerMatch tách khỏi semanticSimilarity: đáp án nhập tự do, nhưng chỉ tính ĐÚNG khi
+     * khớp keyword chuẩn hoặc biến thể đã duyệt sẵn (hwIsCorrect) — điểm tương đồng cao
+     * không tự động tính là đoán đúng, và danh sách đáp án không tự mở rộng theo lượt gửi. */
+    for (const w of words) {
+      if (!w) throw new Error("Đáp án trống — hãy nhập một từ hoặc cụm từ tiếng Việt.");
+      if (w.length > HW_MAX_INPUT) throw new Error(`Đáp án quá dài — tối đa ${HW_MAX_INPUT} ký tự mỗi đáp án.`);
+    }
     if (words.length === 2 && words[0] === words[1]) throw new Error("Hai đáp án phải khác nhau.");
     if (words.length === 2) {
       const extraUsed = (state.hwExtraUsed = state.hwExtraUsed || {});
@@ -1539,6 +1703,7 @@ function hostRecordResult(res) {
 }
 function hostHandleAction(pid, action) {
   if (!room || room.status !== "playing" || !room.state) { sendTo(pid, { t: "error", msg: "Game chưa bắt đầu." }); return; }
+  if (room.state.kind === "hiddenword" && (action.type === "hwHint" || action.type === "hwEndHints")) { hwHostFlow(pid, action); return; }
   try {
     const res = applyGameAction(room, room.state, pid, action);
     if (res.message) room.state.message = res.message;
@@ -1550,6 +1715,56 @@ function hostHandleAction(pid, action) {
     else sendTo(pid, { t: "error", msg: e.message });
   }
 }
+/* ----- Hidden Word: lớp host-flow bất đồng bộ -----
+ * Engine giữ nguyên đồng bộ; riêng gợi ý cần mô hình embedding (bất đồng bộ) nên chủ phòng
+ * chấm TRƯỚC rồi mới đưa điểm vào engine qua action._pct. Trong lúc chấm, gợi ý ở trạng thái
+ * chờ (hwPendingHint) và CHƯA bị tính lượt; mô hình lỗi → báo thử lại, không chấm giả,
+ * không tiêu thụ lượt. Gửi trùng khi đang chờ cũng bị chặn ở hwPendingHint. */
+let hwTickBusy = false;
+function hwFinishFlow(res) {
+  if (!room || !room.state) return;
+  if (res && res.message) room.state.message = res.message;
+  if (res && res.finished) hostRecordResult(res);
+  broadcastViews();
+  botDriveSoon();
+}
+async function hwHostFlow(pid, action) {
+  const state = room.state;
+  const fail = (msg) => { if (pid === myPid) { toast("⚠️ " + msg, 4500); sfx.bad(); } else sendTo(pid, { t: "error", msg }); };
+  try {
+    if (action.type === "hwEndHints") {
+      if (state.hwPhase !== "hint") throw new Error("Chưa tới giai đoạn gợi ý.");
+      if (pid !== hwSetterPid(state)) throw new Error("Chỉ người ra đề mới kết thúc giai đoạn gợi ý.");
+      if (state.hwPendingHint) throw new Error("Đang chấm gợi ý — chờ điểm công bố rồi hãy kết thúc.");
+      if (!(state.hwBatchHints || []).length) throw new Error("Hãy gửi ít nhất 1 gợi ý trước khi kết thúc.");
+      const autoPick = await hwPickAutoHintSafe(state);
+      if (!room || room.state !== state) return;
+      hwFinishFlow(applyGameAction(room, state, pid, { type: "hwEndHints", _autoPick: autoPick }));
+      return;
+    }
+    const word = hwCheckHint(state, pid, action.word);
+    if (state.hwPendingHint) throw new Error("Gợi ý trước đang được chấm — chờ điểm công bố rồi gửi tiếp.");
+    state.hwPendingHint = { word, by: pid };
+    broadcastViews();
+    let pct;
+    try { pct = await hwSemanticScore(state.hwSecret || "", word); }
+    catch (e) {
+      state.hwPendingHint = null; broadcastViews();
+      fail("Chưa chấm được gợi ý: " + e.message + " Gợi ý chưa bị tính lượt — hãy thử lại.");
+      return;
+    }
+    if (!room || room.state !== state) return;
+    let autoPick = null;
+    const usedThisBatch = (state.hwHints || []).filter((h) => h.batch === (state.hwBatch || 1) && !h.auto).length;
+    if (pct < HW_HINT_THRESHOLD && usedThisBatch + 1 >= HW_MAX_HINTS) autoPick = await hwPickAutoHintSafe(state, word);
+    state.hwPendingHint = null;
+    if (!room || room.state !== state) return;
+    hwFinishFlow(applyGameAction(room, state, pid, { type: "hwHint", word, _pct: pct, _autoPick: autoPick }));
+  } catch (e) {
+    if (room && room.state === state && state.hwPendingHint && state.hwPendingHint.by === pid) { state.hwPendingHint = null; broadcastViews(); }
+    fail(e.message);
+  }
+}
 function hostTick() {
   if (!room || room.status !== "playing" || !room.state || room.state.finished) return;
   const before = JSON.stringify(room.state);
@@ -1558,9 +1773,25 @@ function hostTick() {
     if (st.kind === "wallgo" && st.turnDeadline && Date.now() >= st.turnDeadline) {
       const res = applyGameAction(room, st, st.order[st.turnIdx || 0], { type: "timeout" });
       if (res.finished) hostRecordResult(res);
-    } else if (st.kind === "equation" || st.kind === "colorlink" || st.kind === "hiddenword") {
+    } else if (st.kind === "equation" || st.kind === "colorlink") {
       const res = applyGameAction(room, st, st.order[0], { type: "tick" });
       if (res.finished) hostRecordResult(res);
+    } else if (st.kind === "hiddenword") {
+      const needAuto = st.hwPhase === "hint" && st.hwDeadline && Date.now() >= st.hwDeadline;
+      if (needAuto && !st.hwPendingHint && !hwTickBusy) {
+        // Hết giờ gợi ý: cần gợi ý hệ thống theo mô hình (bất đồng bộ) trước khi chốt đợt.
+        hwTickBusy = true;
+        hwPickAutoHintSafe(st).then((autoPick) => {
+          hwTickBusy = false;
+          if (!room || room.state !== st || st.finished) return;
+          const r2 = applyGameAction(room, st, st.order[0], { type: "tick", _autoPick: autoPick });
+          if (r2 && r2.finished) hostRecordResult(r2);
+          broadcastViews(); botDriveSoon();
+        }).catch(() => { hwTickBusy = false; });
+      } else if (!needAuto) {
+        const res = applyGameAction(room, st, st.order[0], { type: "tick" });
+        if (res.finished) hostRecordResult(res);
+      }
     } else if (st.kind === "cubes") {
       const cfg = CB_CONFIGS[(st.round || 1) - 1];
       if (cfg && Date.now() - (st.roundStartedAt || 0) > (cfg.time + 1) * 1000) {
@@ -1693,6 +1924,7 @@ function leaveRoom() {
 function hostSelectGame(game) {
   if (!amHost() || !room || room.status !== "lobby") return;
   room.game = game; selectedGame = game; sfx.click();
+  if (game === "hiddenword") hwLoadModel(); // tải lười mô hình chấm ngữ nghĩa ngay khi chọn Hidden Word
   broadcastViews();
 }
 function hostStartGame() {
@@ -1703,6 +1935,7 @@ function hostStartGame() {
   if (n > meta.max) { toast(`Game này tối đa ${meta.max} người chơi (phòng đang có ${n}).`); return; }
   room.state = initGameState(room.game, room.players.map((p) => p.pid), room);
   room.status = "playing";
+  if (room.game === "hiddenword") { hwLoadModel(); hwModelSynced = ""; hwSyncModelStatus(); }
   sfx.good();
   broadcastViews();
   botDriveSoon();
@@ -1763,7 +1996,7 @@ function renderLobby() {
   startBtn.disabled = !view.game || !meta || n < meta.min || n > meta.max;
 }
 /* ================= MÀN HÌNH GAME ================= */
-let ui = { wgKind: "circle", wgSel: null, eqBuf: [], eqKey: "", clSelSym: null, clPending: [], clProofSym: null, clLocalPaths: {}, hsRaise: "", cbVal: "", hwWord: "", hwGuess: "", hwGuess2: "", hwUseExtra: false };
+let ui = { wgKind: "circle", wgSel: null, eqBuf: [], eqKey: "", clSelSym: null, clPending: [], clProofSym: null, clLocalPaths: {}, hsRaise: "", cbVal: "", hwWord: "", hwGuess: "", hwGuess2: "", hwUseExtra: false, hwSuggest: null };
 const PCOLORS = ["#d8b45a", "#7cc4ff", "#ff8a7a", "#9be07a", "#d39bf0", "#ffb86b"];
 const pName = (pid) => { const p = view.players.find((x) => x.pid === pid); return p ? p.name : "Người chơi"; };
 const myIdx = () => (view.state.order || []).indexOf(myPid);
@@ -1808,7 +2041,7 @@ function renderGame() {
     else acts.push(`<p class="note">Chờ chủ phòng chọn chơi lại hoặc về sảnh…</p>`);
   }
   $("#game-actions").innerHTML = acts.join("");
-  $$("#game-actions [data-act]").forEach((b) => { b.onclick = () => { if (b.dataset.act === "rematch") { room.state = initGameState(room.game, room.players.map((p) => p.pid), room); room.status = "playing"; ui = { ...ui, wgSel: null, eqBuf: [], clPending: [], clLocalPaths: {} }; broadcastViews(); botDriveSoon(); } else hostBackToLobby(); }; });
+  $$("#game-actions [data-act]").forEach((b) => { b.onclick = () => { if (b.dataset.act === "rematch") { room.state = initGameState(room.game, room.players.map((p) => p.pid), room); room.status = "playing"; ui = { ...ui, wgSel: null, eqBuf: [], clPending: [], clLocalPaths: {}, hwSuggest: null }; if (view.game === "hiddenword") { hwLoadModel(); hwModelSynced = ""; hwSyncModelStatus(); } broadcastViews(); botDriveSoon(); } else hostBackToLobby(); }; });
   const log = st.log || st.clLog;
   const logBox = $("#game-log");
   if (log && log.length) { logBox.classList.remove("hidden"); logBox.innerHTML = log.map((l) => `<div>${esc(l)}</div>`).join(""); logBox.scrollTop = logBox.scrollHeight; }
@@ -2181,10 +2414,16 @@ function bindCubes(st) {
 }
 
 /* ---------- HIDDEN WORD render ---------- */
+function hwSuggestHtml(sg) {
+  return `<div class="warn hw-suggest">Bạn nhập chưa có dấu — ý bạn là: ${sg.cands.map((c) => `<button class="btn small dark" data-hwsuggest="${esc(c)}">${esc(c)}</button>`).join("")} <button class="btn small ghost" data-hwsuggestraw="1">Gửi nguyên văn “${esc(sg.raw)}”</button></div>`;
+}
 function renderHiddenWord(st) {
   const setter = (st.hwOrder || [])[st.hwSetterIdx || 0];
   const hints = st.hwHints || [];
   let html = `<p class="note" style="text-align:center">Vòng ${st.hwVong || 1}/2 · Người ra đề hiện tại: <b style="color:var(--gold2)">${esc(pName(setter))}</b> · Đợt ${st.hwBatch || 1}/3 · Piece mua đáp án của bạn: <b style="color:var(--gold2)">${(st.hwPieces || {})[myPid] ?? 0}</b></p>`;
+  const ms = st.hwModelStatus || { status: "ready", progress: 100 };
+  if (ms.status === "loading" || ms.status === "idle") html += `<div class="warn" style="margin:10px 0">⏳ Đang tải mô hình chấm ngữ nghĩa tiếng Việt${ms.progress ? ` — ${ms.progress}%` : ""}… Gợi ý gửi trong lúc này sẽ ở trạng thái chờ chấm, không bị tính lượt.</div>`;
+  else if (ms.status === "error") html += `<div class="err show" style="margin:10px 0">⚠️ Chưa tải được mô hình chấm ngữ nghĩa${ms.error ? ` (${esc(ms.error)})` : ""} — gợi ý chưa thể chấm, gửi lúc này sẽ không bị tính lượt. ${view.isHost ? `<button class="btn small" data-hwmodelretry="1" style="margin-left:6px">Thử tải lại mô hình</button>` : "Chờ chủ phòng thử tải lại mô hình."}</div>`;
   if (st.hwPhase === "pick") {
     html += `<div class="center-col"><p class="note">Phong bì của bạn (chỉ bạn thấy) — chọn 1 từ làm từ bí mật:</p>
     <div class="hw-env">${(st.hwMyEnvelope || []).map((w) => `<button class="btn ${st.hwMyPick === w ? "" : "dark"}" data-hwpick="${esc(w)}" ${st.hwMyPick ? "disabled" : ""}>${esc(w)}</button>`).join("")}</div>
@@ -2192,20 +2431,24 @@ function renderHiddenWord(st) {
   }
   if (st.hwPhase === "hint" || st.hwPhase === "guess") {
     if (setter === myPid && st.hwMySecret) html += `<p class="note" style="text-align:center">Từ bí mật của bạn: <b style="color:var(--gold2)">${esc(st.hwMySecret)}</b> (chỉ bạn thấy)</p>`;
-    html += `<div class="hw-hints">${hints.length ? hints.map((h) => `<div class="hw-hint"><span class="w">${esc(h.word)}${h.auto ? " <span class='tag grey'>hệ thống gợi ý thêm</span>" : ""}</span><span class="pct-bar"><i style="width:${h.pct}%"></i></span><b style="color:var(--gold2)">${h.pct}%</b></div>`).join("") : `<p class="note" style="text-align:center">Chưa có gợi ý nào.</p>`}</div>`;
+    const pendingRow = st.hwPendingHint ? `<div class="hw-hint hw-pending"><span class="w">⏳ Đang chấm: “${esc(st.hwPendingHint.word)}”</span><span class="note">đang chấm…</span></div>` : "";
+    html += `<div class="hw-hints">${hints.length || pendingRow ? hints.map((h) => `<div class="hw-hint"><span class="w">${esc(h.word)}${h.auto ? " <span class='tag grey'>hệ thống gợi ý thêm</span>" : ""}</span><span class="pct-bar"><i style="width:${h.pct}%"></i></span><b class="pct">${h.pct}%</b></div>`).join("") + pendingRow : `<p class="note" style="text-align:center">Chưa có gợi ý nào.</p>`}</div>
+    <p class="note" style="text-align:center;margin-top:6px">Điểm tương đồng do mô hình ước lượng.</p>`;
     if (st.hwPhase === "hint" && setter === myPid) {
       const used = hints.filter((h) => h.batch === (st.hwBatch || 1) && !h.auto).length;
-      html += `<div class="controls-row" style="margin-top:12px"><input class="word-input" id="hw-hint-input" placeholder="Nhập 1 danh từ gợi ý (có trong từ điển)…" value="${esc(ui.hwWord)}" /><button class="btn" data-hwhint="1">Gửi gợi ý (${used}/${HW_MAX_HINTS})</button><button class="btn dark" data-hwendhints="1">Kết thúc gợi ý → sang đoán</button></div>
-      <p class="note" style="text-align:center">Gợi ý đạt ≥${HW_HINT_THRESHOLD}% sẽ kết thúc ngay giai đoạn gợi ý. Kết thúc sớm sẽ công khai thêm gợi ý gần nghĩa nhất từ bảng liên tưởng.</p>`;
+      html += `<div class="controls-row" style="margin-top:12px"><input class="word-input" id="hw-hint-input" placeholder="Nhập từ hoặc cụm từ tiếng Việt…" maxlength="${HW_MAX_INPUT}" value="${esc(ui.hwWord)}" /><button class="btn" data-hwhint="1">Gửi gợi ý (${used}/${HW_MAX_HINTS})</button><button class="btn dark" data-hwendhints="1">Kết thúc gợi ý → sang đoán</button></div>
+      ${ui.hwSuggest && ui.hwSuggest.target === "hint" ? hwSuggestHtml(ui.hwSuggest) : ""}
+      <p class="note" style="text-align:center">Mỗi gợi ý là một từ hoặc cụm từ tiếng Việt tự do (tối đa ${HW_MAX_INPUT} ký tự) — không cần có sẵn trong từ điển. Gợi ý chứa nguyên từ bí mật sẽ bị chặn. Đạt ≥${HW_HINT_THRESHOLD}% sẽ kết thúc ngay giai đoạn gợi ý; kết thúc sớm công khai thêm gợi ý gần nghĩa nhất.</p>`;
     }
     if (st.hwPhase === "guess") {
       const submitted = (st.hwSubmitted || {})[myPid];
       if (setter !== myPid && !submitted) {
-        html += `<div class="controls-row" style="margin-top:12px"><input class="word-input" id="hw-guess-input" placeholder="Đáp án của bạn…" value="${esc(ui.hwGuess)}" />
-        ${ui.hwUseExtra ? `<input class="word-input" id="hw-guess2-input" placeholder="Đáp án thêm (tốn 1 Piece)…" value="${esc(ui.hwGuess2)}" />` : ""}
+        html += `<div class="controls-row" style="margin-top:12px"><input class="word-input" id="hw-guess-input" placeholder="Nhập từ hoặc cụm từ tiếng Việt…" maxlength="${HW_MAX_INPUT}" value="${esc(ui.hwGuess)}" />
+        ${ui.hwUseExtra ? `<input class="word-input" id="hw-guess2-input" placeholder="Nhập từ hoặc cụm từ tiếng Việt…" maxlength="${HW_MAX_INPUT}" value="${esc(ui.hwGuess2)}" />` : ""}
         <button class="btn" data-hwguess="1">Nộp đáp án</button>
         <button class="btn ${ui.hwUseExtra ? "" : "dark"}" data-hwextra="1">${ui.hwUseExtra ? "Hủy đáp án thêm" : "Dùng 1 Piece: thêm 1 đáp án"}</button></div>
-        <p class="note" style="text-align:center">Đáp án chỉ đúng khi khớp từ chuẩn của ứng dụng. Mọi đáp án giữ kín tới khi cả phòng nộp xong.</p>`;
+        ${ui.hwSuggest && ui.hwSuggest.target === "guess" ? hwSuggestHtml(ui.hwSuggest) : ""}
+        <p class="note" style="text-align:center">Đáp án có thể là từ hoặc cụm từ tự do, nhưng chỉ tính ĐÚNG khi khớp từ chuẩn hoặc biến thể đã duyệt — điểm tương đồng cao không tự tính là đúng. Mọi đáp án giữ kín tới khi cả phòng nộp xong.</p>`;
       } else if (setter !== myPid) html += `<p class="note" style="text-align:center;margin-top:10px">Bạn đã nộp đáp án — chờ công bố…</p>`;
       html += `<p class="note" style="text-align:center">${(st.order || []).filter((t) => t !== setter).map((pid) => `${esc(pName(pid))}: ${(st.hwSubmitted || {})[pid] ? "đã nộp 🔒" : "đang nghĩ…"}`).join(" · ")}</p>`;
     }
@@ -2217,18 +2460,32 @@ function renderHiddenWord(st) {
 }
 function bindHiddenWord(st) {
   $$("[data-hwpick]").forEach((b) => { b.onclick = () => act({ type: "hwPick", word: b.dataset.hwpick }); });
-  const hi = $("#hw-hint-input"); if (hi) hi.oninput = () => { ui.hwWord = hi.value; };
-  const hb = $("[data-hwhint]"); if (hb) hb.onclick = () => { const w = ui.hwWord.trim(); if (!w) { toast("Hãy nhập gợi ý."); return; } ui.hwWord = ""; act({ type: "hwHint", word: w }); };
+  const mr = $("[data-hwmodelretry]"); if (mr) mr.onclick = () => { hwRetryModel(); toast("Đang thử tải lại mô hình chấm ngữ nghĩa…"); };
+  const submitHint = (w) => { ui.hwSuggest = null; ui.hwWord = ""; act({ type: "hwHint", word: w }); };
+  const submitGuess = (first) => {
+    const words = [first]; if (ui.hwUseExtra && ui.hwGuess2.trim()) words.push(ui.hwGuess2.trim());
+    ui.hwSuggest = null; ui.hwGuess = ""; ui.hwGuess2 = ""; ui.hwUseExtra = false;
+    act({ type: "hwGuess", words });
+  };
+  const hi = $("#hw-hint-input"); if (hi) { hi.oninput = () => { ui.hwWord = hi.value; }; hi.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = $("[data-hwhint]"); if (b) b.click(); } }); }
+  const hb = $("[data-hwhint]"); if (hb) hb.onclick = () => {
+    const w = ui.hwWord.trim(); if (!w) { toast("Hãy nhập gợi ý."); return; }
+    const cands = hwDiacriticCandidates(w);
+    if (cands) { ui.hwSuggest = { target: "hint", raw: hwNorm(w), cands }; renderGame(); return; }
+    submitHint(w);
+  };
   const eh = $("[data-hwendhints]"); if (eh) eh.onclick = () => act({ type: "hwEndHints" });
-  const g1 = $("#hw-guess-input"); if (g1) g1.oninput = () => { ui.hwGuess = g1.value; };
+  const g1 = $("#hw-guess-input"); if (g1) { g1.oninput = () => { ui.hwGuess = g1.value; }; g1.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = $("[data-hwguess]"); if (b) b.click(); } }); }
   const g2 = $("#hw-guess2-input"); if (g2) g2.oninput = () => { ui.hwGuess2 = g2.value; };
   const ex = $("[data-hwextra]"); if (ex) ex.onclick = () => { ui.hwUseExtra = !ui.hwUseExtra; renderGame(); };
   const gb = $("[data-hwguess]"); if (gb) gb.onclick = () => {
-    const words = [ui.hwGuess.trim()]; if (ui.hwUseExtra && ui.hwGuess2.trim()) words.push(ui.hwGuess2.trim());
-    if (!words[0]) { toast("Hãy nhập đáp án."); return; }
-    ui.hwGuess = ""; ui.hwGuess2 = ""; ui.hwUseExtra = false;
-    act({ type: "hwGuess", words });
+    const w = ui.hwGuess.trim(); if (!w) { toast("Hãy nhập đáp án."); return; }
+    const cands = hwDiacriticCandidates(w);
+    if (cands) { ui.hwSuggest = { target: "guess", raw: hwNorm(w), cands }; renderGame(); return; }
+    submitGuess(w);
   };
+  $$("[data-hwsuggest]").forEach((b) => { b.onclick = () => { const c = b.dataset.hwsuggest; if (ui.hwSuggest && ui.hwSuggest.target === "guess") submitGuess(c); else submitHint(c); }; });
+  const sr = $("[data-hwsuggestraw]"); if (sr) sr.onclick = () => { const raw = ui.hwSuggest ? ui.hwSuggest.raw : ""; if (ui.hwSuggest && ui.hwSuggest.target === "guess") submitGuess(raw); else submitHint(raw); };
 }
 
 /* ---------- Luật chơi ---------- */
@@ -2238,7 +2495,7 @@ const RULES = {
   equation: `<ul><li>Mỗi người tạo một phương trình bí mật ĐÚNG gồm đúng 9 ô (số 0–9 và + − × ÷ = ^) cho đối thủ đoán trong 5 phút; hết giờ hệ thống tự tạo đề hợp lệ.</li><li>Mỗi lượt, cả hai cùng gửi một chuỗi đoán 9 ô (chỉ cần đúng khuôn dạng, không cần đúng toán). Màu chỉ công bố khi cả hai đã gửi: xanh = đúng ký hiệu đúng vị trí; vàng = có ký hiệu đó nhưng sai vị trí (tính theo số lượng); đỏ = không có.</li><li>Ai giải đúng đề của đối thủ trước thì thắng (+4 Piece). Cả hai cùng đúng một lượt thì hòa ván, tạo đề mới đấu lại.</li></ul>`,
   colorlink: `<ul><li>Kho 14 màu A–N, mỗi màu đúng 2 quân (X/Y là cặp cố định in sẵn trên một số bàn). Lượt mở đầu đặt 1 quân; các lượt sau đặt 2 quân KHÁC MÀU. Quân đã xác nhận không di chuyển được.</li><li>Đến lượt, thay vì đặt quân, bạn có thể tuyên bố “Không thể nối” — người đặt gần nhất phải chứng minh: bổ sung quân thứ hai cho màu đang lẻ (nếu cần) và vẽ đường nối mọi cặp, mỗi đường ít nhất 6 ô, đi ô kề cạnh, không chung ô, không qua quân lạ.</li><li>Chứng minh đúng: người chứng minh ghi 1 điểm; sai/hết 5 phút: người thách đấu ghi 1 điểm. Thắng trận khi đạt 3 điểm hoặc cao điểm hơn sau tối đa 5 ván.</li></ul>`,
   cubes: `<ul><li>5 câu, độ khó tăng dần. Mỗi câu hiện một chồng khối lập phương trong thời gian giới hạn (30–40 giây).</li><li>Đếm TẤT CẢ các khối — kể cả khối bị khuất hoàn toàn và khối đỡ ở dưới. Mọi người trả lời đồng thời; đáp án của người khác giữ kín cho tới khi cả phòng trả lời xong hoặc hết giờ.</li><li>Đúng: 100 điểm + 2 điểm × số giây còn lại. Sai hoặc bỏ qua: 0 điểm. Tổng điểm cao nhất sau 5 câu thắng (+3 Piece).</li></ul>`,
-  hiddenword: `<ul><li>Mỗi người nhận phong bì riêng 5 danh từ và chọn 1 từ bí mật (chỉ mình thấy). Người ra đề luân phiên; trận 2 vòng, mỗi vòng mọi người ra đề một lần; điểm vòng 2 gấp đôi.</li><li>Mỗi lượt ra đề tối đa 3 đợt. Mỗi đợt: người ra đề gửi tối đa 10 gợi ý (phải có trong từ điển của ứng dụng), mỗi gợi ý được chấm % tương đồng công khai; đạt ≥95% hoặc đủ 10 gợi ý thì sang phần đoán (kết thúc sớm sẽ công khai thêm gợi ý gần nghĩa nhất).</li><li>Phần đoán đồng bộ: mọi người (trừ người ra đề) nộp 1 đáp án giữ kín; có thể tốn 1 Piece để nộp 2 đáp án (mỗi người 1 lần cho mỗi từ bí mật). Đoán đúng: vòng 1 +1, vòng 2 +2 điểm. Không ai đúng: người ra đề nhận điểm giữ bí mật bằng số đợt (vòng 2 gấp đôi).</li></ul>`,
+  hiddenword: `<ul><li>Mỗi người nhận phong bì riêng 5 danh từ và chọn 1 từ bí mật (chỉ mình thấy). Người ra đề luân phiên; trận 2 vòng, mỗi vòng mọi người ra đề một lần; điểm vòng 2 gấp đôi.</li><li>Mỗi lượt ra đề tối đa 3 đợt. Mỗi đợt: người ra đề gửi tối đa 10 gợi ý — gợi ý là từ đơn, từ ghép hoặc cụm từ tiếng Việt TỰ DO (tối đa 200 ký tự), không cần có sẵn trong từ điển. Mỗi gợi ý được mô hình ngữ nghĩa chạy tại máy chủ phòng chấm % tương đồng trên toàn bộ nội dung và công khai (điểm tương đồng do mô hình ước lượng). Gợi ý chứa nguyên từ bí mật sẽ bị chặn. Đạt ≥95% hoặc đủ 10 gợi ý thì sang phần đoán (kết thúc sớm sẽ công khai thêm gợi ý gần nghĩa nhất).</li><li>Phần đoán đồng bộ: mọi người (trừ người ra đề) nộp 1 đáp án giữ kín — đáp án cũng nhập tự do, nhưng chỉ tính ĐÚNG khi khớp từ chuẩn hoặc biến thể đã duyệt, điểm tương đồng cao không tự tính là đúng. Có thể tốn 1 Piece để nộp 2 đáp án (mỗi người 1 lần cho mỗi từ bí mật). Đoán đúng: vòng 1 +1, vòng 2 +2 điểm. Không ai đúng: người ra đề nhận điểm giữ bí mật bằng số đợt (vòng 2 gấp đôi).</li></ul>`,
 };
 function openRules(game) {
   const g = GAMES[game];
