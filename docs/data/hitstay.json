@@ -1,0 +1,43 @@
+{
+  "game": "hitstay",
+  "seed": 1,
+  "count": 10000,
+  "complete": 10000,
+  "draws": 0,
+  "firstWins": 5005,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid": 0,
+  "violations": 0,
+  "decisions": 2399952,
+  "actions": 2399952,
+  "timeMs": 8170.92,
+  "levels": [
+    {
+      "plays": 4000,
+      "wins": 107,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 996,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 2772,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 3082,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 3043,
+      "draws": 0
+    }
+  ],
+  "examples": []
+}

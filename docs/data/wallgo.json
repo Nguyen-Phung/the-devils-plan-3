@@ -1,0 +1,43 @@
+{
+  "game": "wallgo",
+  "seed": 1,
+  "count": 10000,
+  "complete": 10000,
+  "draws": 1518,
+  "firstWins": 4289,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid": 0,
+  "violations": 0,
+  "decisions": 525208,
+  "actions": 1010416,
+  "timeMs": 106780.32,
+  "levels": [
+    {
+      "plays": 4000,
+      "wins": 512,
+      "draws": 819
+    },
+    {
+      "plays": 4000,
+      "wins": 474,
+      "draws": 718
+    },
+    {
+      "plays": 4000,
+      "wins": 2117,
+      "draws": 465
+    },
+    {
+      "plays": 4000,
+      "wins": 2613,
+      "draws": 478
+    },
+    {
+      "plays": 4000,
+      "wins": 2766,
+      "draws": 556
+    }
+  ],
+  "examples": []
+}

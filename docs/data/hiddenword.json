@@ -1,0 +1,43 @@
+{
+  "game": "hiddenword",
+  "seed": 1,
+  "count": 10000,
+  "complete": 10000,
+  "draws": 1088,
+  "firstWins": 4488,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid": 0,
+  "violations": 0,
+  "decisions": 395775,
+  "actions": 395775,
+  "timeMs": 9536.38,
+  "levels": [
+    {
+      "plays": 4000,
+      "wins": 177,
+      "draws": 600
+    },
+    {
+      "plays": 4000,
+      "wins": 872,
+      "draws": 614
+    },
+    {
+      "plays": 4000,
+      "wins": 1803,
+      "draws": 407
+    },
+    {
+      "plays": 4000,
+      "wins": 2790,
+      "draws": 303
+    },
+    {
+      "plays": 4000,
+      "wins": 3270,
+      "draws": 252
+    }
+  ],
+  "examples": []
+}

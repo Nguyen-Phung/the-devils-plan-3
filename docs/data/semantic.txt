@@ -1,0 +1,21 @@
+load ms 14331.300000000047
+đồng nghĩa ô tô xe hơi 98 178 ms
+đồng nghĩa sân bay phi trường 98 98 ms
+đồng nghĩa máy bay phi cơ 98 63 ms
+liên quan mèo thú cưng 43 50 ms
+liên quan sân bay phi công 45 59 ms
+liên quan thư viện nơi đọc sách 59 36 ms
+khác nghĩa mèo tàu hỏa 11 52 ms
+khác nghĩa sân bay bánh mì 7 15 ms
+khác nghĩa thư viện sấm sét 36 14 ms
+đa nghĩa bàn bàn học 85 16 ms
+đa nghĩa bàn bàn bạc kế hoạch 51 13 ms
+đa nghĩa đá đá bóng 70 19 ms
+khẳng định mèo một loài thú cưng 47 22 ms
+phủ định mèo không phải một loài thú cưng 10 23 ms
+phủ định sân bay chẳng phải phi trường 27 13 ms
+không dấu điện thoại dien thoai 20 20 ms
+cụm từ máy bay phương tiện hàng không 72 14 ms
+cụm từ bệnh viện nơi bác sĩ chăm sóc bệnh nhân 77 24 ms
+đồng nghĩa ô tô xe hơi 98 0 ms
+reload ms 1638.6999999999534

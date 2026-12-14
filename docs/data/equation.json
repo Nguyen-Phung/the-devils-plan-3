@@ -1,0 +1,43 @@
+{
+  "game": "equation",
+  "seed": 1,
+  "count": 10000,
+  "complete": 10000,
+  "draws": 0,
+  "firstWins": 4993,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid": 0,
+  "violations": 0,
+  "decisions": 107210,
+  "actions": 107210,
+  "timeMs": 18564.71,
+  "levels": [
+    {
+      "plays": 4000,
+      "wins": 64,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 1663,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 2491,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 2768,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 3014,
+      "draws": 0
+    }
+  ],
+  "examples": []
+}

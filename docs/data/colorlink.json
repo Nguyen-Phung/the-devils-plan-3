@@ -1,0 +1,43 @@
+{
+  "game": "colorlink",
+  "seed": 1,
+  "count": 10000,
+  "complete": 10000,
+  "draws": 0,
+  "firstWins": 5396,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid": 0,
+  "violations": 0,
+  "decisions": 261304,
+  "actions": 271972,
+  "timeMs": 67743.98,
+  "levels": [
+    {
+      "plays": 4000,
+      "wins": 577,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 559,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 2557,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 2843,
+      "draws": 0
+    },
+    {
+      "plays": 4000,
+      "wins": 3464,
+      "draws": 0
+    }
+  ],
+  "examples": []
+}
