@@ -1,0 +1,43 @@
+{
+  "game": "cubes",
+  "seed": 1,
+  "count": 10000,
+  "complete": 10000,
+  "draws": 875,
+  "firstWins": 4518,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid": 0,
+  "violations": 0,
+  "decisions": 100000,
+  "actions": 100000,
+  "timeMs": 62.05,
+  "levels": [
+    {
+      "plays": 4000,
+      "wins": 59,
+      "draws": 409
+    },
+    {
+      "plays": 4000,
+      "wins": 650,
+      "draws": 452
+    },
+    {
+      "plays": 4000,
+      "wins": 1979,
+      "draws": 173
+    },
+    {
+      "plays": 4000,
+      "wins": 2782,
+      "draws": 371
+    },
+    {
+      "plays": 4000,
+      "wins": 3655,
+      "draws": 345
+    }
+  ],
+  "examples": []
+}
